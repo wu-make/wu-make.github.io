@@ -1,0 +1,22 @@
+{
+  "name": "wu-make-homepage",
+  "version": "1.0.0",
+  "description": "Yahao Wu (吴亚豪) — Graduate Researcher in Embodied AI, Autonomous Surgical Robotics & VLM/VLA Systems at Hangzhou Dianzi University.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "author": "Yahao Wu <w476667635@163.com>",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

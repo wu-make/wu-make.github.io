@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>吴亚豪 · Yahao Wu — Embodied AI &amp; Surgical Robotics</title>
+    <meta
+      name="description"
+      content="吴亚豪 (Yahao Wu) — 杭州电子科技大学自动化学院硕士在读。研究方向：自主手术机器人、具身智能 (VLM/VLA) 与双臂多视角故障自愈系统。"
+    />
+    <meta name="author" content="Yahao Wu (吴亚豪)" />
+    <meta property="og:title" content="吴亚豪 · Yahao Wu — Embodied AI & Surgical Robotics" />
+    <meta
+      property="og:description"
+      content="Graduate researcher in autonomous surgical robotics, VLM/VLA control, and compositional multi-arm self-healing at Hangzhou Dianzi University."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://wu-make.github.io/" />
+    <meta name="theme-color" content="#060911" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23060911'/%3E%3Cpolygon points='32,8 54,20 54,44 32,56 10,44 10,20' fill='none' stroke='%2322d3ee' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2310b981'/%3E%3Cline x1='32' y1='14' x2='32' y2='22' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cline x1='32' y1='42' x2='32' y2='50' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cline x1='14' y1='32' x2='22' y2='32' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Cline x1='42' y1='32' x2='50' y2='32' stroke='%2322d3ee' stroke-width='2.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-cyan" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-emerald" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand" aria-label="Yahao Wu Home">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-code">WU_MAKE</span>
+          <span class="brand-sep">//</span>
+          <span class="brand-sub">ROBOTICS LAB</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#lab" data-nav="lab"></a>
+          <a href="#research" data-nav="research"></a>
+          <a href="#experience" data-nav="experience"></a>
+          <a href="#awards" data-nav="awards"></a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="lang-toggle" class="lang-btn" aria-label="Switch Language">
+            <span class="lang-opt" data-lang="zh">中文</span>
+            <span class="lang-div">/</span>
+            <span class="lang-opt" data-lang="en">EN</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-wrap">
+      <!-- HERO -->
+      <section class="hero container">
+        <div class="hero-left">
+          <div class="telemetry-strip">
+            <span class="status-pill">
+              <span class="pulse-dot"></span>
+              <span id="hero-status"></span>
+            </span>
+            <span class="coord-chip" id="hero-coords"></span>
+          </div>
+
+          <h1 class="hero-name">
+            <span class="name-primary" id="hero-name-primary"></span>
+            <span class="name-secondary" id="hero-name-secondary"></span>
+          </h1>
+
+          <p class="hero-affiliation" id="hero-affiliation"></p>
+          <p class="hero-bio" id="hero-bio"></p>
+
+          <div class="pillar-list" id="hero-pillars"></div>
+
+          <div class="hero-cta-row">
+            <a
+              id="cta-webhand"
+              href="https://wu-make.github.io/webhand-teleop/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <span class="btn-icon" aria-hidden="true">◈</span>
+              <span id="cta-webhand-label"></span>
+              <span class="btn-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="https://github.com/wu-make"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              <span>GitHub</span>
+              <span class="btn-arrow" aria-hidden="true">↗</span>
+            </a>
+
+            <button type="button" id="btn-copy-email" class="btn btn-ghost">
+              <span id="btn-copy-email-label"></span>
+            </button>
+          </div>
+
+          <div class="highlight-grid" id="hero-highlights"></div>
+        </div>
+
+        <div class="hero-right">
+          <!-- Researcher Credential Card -->
+          <div class="dossier-card hud-corners">
+            <div class="avatar-frame">
+              <img
+                src="./avatar.jpg"
+                alt="Yahao Wu (吴亚豪) Portrait"
+                class="avatar-img"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+            <div class="dossier-meta">
+              <div class="dossier-header">
+                <span class="mono-label">RESEARCHER PROFILE</span>
+                <span class="verified-chip">HDU · AUTO</span>
+              </div>
+              <div class="edu-list" id="dossier-edu"></div>
+              <div class="dossier-advisor" id="dossier-advisor"></div>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Dual-Arm Surgical Kinematics Viewport -->
+          <div class="sim-card hud-corners">
+            <div class="sim-header">
+              <div class="sim-title-group">
+                <span class="sim-led"></span>
+                <span class="mono-label" id="sim-title"></span>
+              </div>
+              <span class="sim-drag-hint" id="sim-drag-hint"></span>
+            </div>
+
+            <div class="sim-viewport-wrap">
+              <div id="hero-3d-stage" class="sim-canvas-host" role="img" aria-label="Interactive 3D dual-arm surgical robotics visualization"></div>
+              <div class="sim-overlay-top">
+                <span class="telemetry-badge" id="sim-state-badge">IBVS-RCM · ACTIVE</span>
+                <span class="telemetry-badge telemetry-err" id="sim-rcm-err">RCM 0.54 mm</span>
+              </div>
+              <div class="sim-overlay-bottom">
+                <span id="sim-joints-a">ARM-A [00°, 00°, 00°]</span>
+                <span id="sim-joints-b">ARM-B [00°, 00°, 00°]</span>
+              </div>
+            </div>
+
+            <div class="sim-controls" role="group" aria-label="Simulation Mode">
+              <button type="button" class="sim-mode-btn is-active" data-sim-mode="rcm"></button>
+              <button type="button" class="sim-mode-btn" data-sim-mode="dual"></button>
+              <button type="button" class="sim-mode-btn" data-sim-mode="heal"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE LAB & OPEN-SOURCE SHOWCASE -->
+      <section id="lab" class="section container">
+        <div class="section-head">
+          <span class="section-kicker" id="lab-kicker"></span>
+          <h2 class="section-title" id="lab-title"></h2>
+          <p class="section-sub" id="lab-sub"></p>
+        </div>
+
+        <article class="lab-spotlight hud-corners">
+          <div class="lab-visual-col">
+            <div class="lab-screen-frame">
+              <div class="lab-screen-bar">
+                <div class="screen-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="screen-url">wu-make.github.io/webhand-teleop/</span>
+                <span class="live-pill">● LIVE</span>
+              </div>
+              <div class="lab-screen-stage">
+                <img
+                  id="lab-preview-img"
+                  src="./previews/preview.png"
+                  alt="WebHand-Teleop 3D Robotics Studio Preview"
+                  class="lab-preview-img"
+                  loading="lazy"
+                />
+              </div>
+              <p class="lab-screen-caption" id="lab-preview-caption"></p>
+            </div>
+            <div class="lab-tabs" id="lab-preview-tabs" role="tablist"></div>
+          </div>
+
+          <div class="lab-info-col">
+            <div class="lab-badge-row">
+              <span class="accent-badge badge-emerald">FLAGSHIP · V4</span>
+              <span class="mono-meta">THREE.JS · MEDIAPIPE · WEBGL</span>
+            </div>
+
+            <h3 class="lab-project-name">WebHand-Teleop</h3>
+            <p class="lab-project-desc" id="lab-project-desc"></p>
+
+            <div class="spec-grid" id="lab-spec-grid"></div>
+
+            <div class="lab-actions">
+              <a
+                href="https://wu-make.github.io/webhand-teleop/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                <span id="lab-btn-demo"></span>
+                <span class="btn-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a
+                href="https://github.com/wu-make/webhand-teleop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary"
+              >
+                <span id="lab-btn-source"></span>
+                <span class="btn-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <div class="subblock-head">
+          <span class="mono-label" id="other-systems-label"></span>
+        </div>
+        <div class="systems-grid" id="systems-grid"></div>
+      </section>
+
+      <!-- PUBLICATIONS & RESEARCH -->
+      <section id="research" class="section container">
+        <div class="section-head">
+          <span class="section-kicker" id="research-kicker"></span>
+          <h2 class="section-title" id="research-title"></h2>
+          <p class="section-sub" id="research-sub"></p>
+        </div>
+
+        <div class="pub-list" id="pub-list"></div>
+      </section>
+
+      <!-- EXPERIENCE & INDUSTRY COLLABORATION -->
+      <section id="experience" class="section container">
+        <div class="section-head">
+          <span class="section-kicker" id="exp-kicker"></span>
+          <h2 class="section-title" id="exp-title"></h2>
+        </div>
+
+        <div class="exp-grid" id="exp-grid"></div>
+      </section>
+
+      <!-- HONORS & AWARDS (TEXT-ONLY LEDGER) -->
+      <section id="awards" class="section container">
+        <div class="section-head">
+          <span class="section-kicker" id="awards-kicker"></span>
+          <h2 class="section-title" id="awards-title"></h2>
+        </div>
+
+        <div class="awards-ledger" id="awards-ledger"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <div class="footer-id">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span id="footer-identity"></span>
+          </div>
+          <p class="footer-note" id="footer-note"></p>
+        </div>
+
+        <div class="footer-right">
+          <span class="clock-chip" id="hangzhou-clock"></span>
+          <a href="https://github.com/wu-make" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
+          <a href="https://wu-make.github.io/webhand-teleop/" target="_blank" rel="noopener noreferrer" class="footer-link">WebHand-Teleop</a>
+          <button type="button" id="footer-copy-email" class="footer-link footer-link-btn">w476667635@163.com</button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
