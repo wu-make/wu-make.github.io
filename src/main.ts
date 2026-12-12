@@ -1,489 +1,540 @@
 import './styles.css';
 import {
   AWARDS,
-  EXPERIENCES,
+  COPY,
   LAB_PREVIEWS,
   PROFILE,
+  PROJECTS,
   PUBLICATIONS,
-  SYSTEM_PROJECTS,
-  UI_COPY,
+  RESEARCH_THREADS,
+  TIMELINE,
   type BiText,
   type Lang,
 } from './data';
-import { SurgicalLabHeroScene, type LabSimMode } from './heroScene';
+import { CyberHologramStage, type HologramMode } from './heroScene';
+import { CyberStarfieldEngine } from './starfield';
 
-function getInitialLang(): Lang {
+function detectLang(): Lang {
   const params = new URLSearchParams(window.location.search);
   const urlLang = params.get('lang');
-  if (urlLang === 'en' || urlLang === 'zh') {
-    return urlLang;
-  }
-  const stored = window.localStorage.getItem('wu-make-lang');
-  if (stored === 'en' || stored === 'zh') {
-    return stored;
-  }
+  if (urlLang === 'en' || urlLang === 'zh') return urlLang;
+  const saved = window.localStorage.getItem('wu-make-lang');
+  if (saved === 'en' || saved === 'zh') return saved;
   return 'zh';
 }
 
-let currentLang: Lang = getInitialLang();
-let activePreviewIdx = 0;
-let activeSimMode: LabSimMode = 'rcm';
-let heroScene: SurgicalLabHeroScene | null = null;
+let lang: Lang = detectLang();
+let fxEnabled = true;
+let activePreview = 0;
+let activeMode: HologramMode = 'rcm';
+let starfield: CyberStarfieldEngine | null = null;
+let hologram: CyberHologramStage | null = null;
 let toastTimer: number | undefined;
 
-const t = (item: BiText): string => item[currentLang];
+// Typewriter animation state
+let roleIdx = 0;
+let charIdx = 0;
+let deleting = false;
+let typerTimer: number | undefined;
+
+const t = (b: BiText): string => b[lang];
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
-  if (!el) {
-    throw new Error(`Missing required element #${id}`);
-  }
+  if (!el) throw new Error(`Missing #${id}`);
   return el as T;
 }
 
 function showToast(msg: string): void {
-  const toast = byId<HTMLDivElement>('toast');
-  toast.textContent = msg;
-  toast.classList.add('is-visible');
+  const el = byId('toast');
+  el.textContent = msg;
+  el.classList.add('is-visible');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toast.classList.remove('is-visible');
-  }, 2200);
+  toastTimer = window.setTimeout(() => el.classList.remove('is-visible'), 2300);
 }
 
-async function copyText(value: string, successMsg: string): Promise<void> {
+async function copyClipboard(text: string, label: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(value);
-    showToast(successMsg);
+    await navigator.clipboard.writeText(text);
+    showToast(label);
   } catch {
     const ta = document.createElement('textarea');
-    ta.value = value;
+    ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    showToast(successMsg);
+    showToast(label);
   }
 }
 
-function renderNavbar(): void {
-  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
-  document.title =
-    currentLang === 'zh'
-      ? '吴亚豪 · Yahao Wu — 自主手术机器人与具身智能'
-      : 'Yahao Wu (吴亚豪) — Embodied AI & Surgical Robotics';
-
-  const navMap: Record<string, BiText> = UI_COPY.nav;
-  document.querySelectorAll<HTMLAnchorElement>('.nav-links a[data-nav]').forEach((a) => {
-    const key = a.dataset.nav;
-    if (key && navMap[key]) {
-      a.textContent = t(navMap[key]);
-    }
-  });
-
-  document.querySelectorAll<HTMLSpanElement>('.lang-opt').forEach((opt) => {
-    opt.classList.toggle('is-active', opt.dataset.lang === currentLang);
-  });
-}
-
-function renderHero(): void {
-  byId('hero-status').textContent = t(UI_COPY.hero.status);
-  byId('hero-coords').textContent = PROFILE.coordinates;
-
-  if (currentLang === 'zh') {
-    byId('hero-name-primary').textContent = PROFILE.nameZh;
-    byId('hero-name-secondary').textContent = `/ ${PROFILE.nameEn}`;
-  } else {
-    byId('hero-name-primary').textContent = PROFILE.nameEn;
-    byId('hero-name-secondary').textContent = `/ ${PROFILE.nameZh}`;
-  }
-
-  byId('hero-affiliation').textContent = `${t(PROFILE.affiliation)} · ${t(PROFILE.advisor)}`;
-  byId('hero-bio').textContent = t(PROFILE.bio);
-
-  byId('hero-pillars').innerHTML = PROFILE.researchPillars
-    .map((p) => `<span class="pillar-chip">${t(p)}</span>`)
-    .join('');
-
-  byId('cta-webhand-label').textContent = t(UI_COPY.hero.launchLab);
-  byId('btn-copy-email-label').textContent = t(UI_COPY.hero.copyEmail);
-
-  byId('hero-highlights').innerHTML = PROFILE.quickHighlights
-    .map(
-      (h) => `
-      <div class="highlight-card">
-        <span class="highlight-val">${h.value}</span>
-        <span class="highlight-label">${t(h.label)}</span>
-      </div>`,
-    )
-    .join('');
-
-  byId('dossier-edu').innerHTML = PROFILE.education
-    .map(
-      (e) => `
-      <div class="edu-row">
-        <div class="edu-top">
-          <span class="edu-school">${t(e.school)}</span>
-          <span class="edu-period">${e.period}</span>
-        </div>
-        <span class="edu-degree">${t(e.degree)}</span>
-      </div>`,
-    )
-    .join('');
-
-  byId('dossier-advisor').textContent = `${t(PROFILE.advisor)} · ${PROFILE.email}`;
-
-  // Simulation controls copy
-  byId('sim-title').textContent = t(UI_COPY.hero.stageTitle);
-  byId('sim-drag-hint').textContent = t(UI_COPY.hero.dragHint);
-
-  const modeLabels: Record<LabSimMode, BiText> = UI_COPY.hero.modes;
-  document.querySelectorAll<HTMLButtonElement>('[data-sim-mode]').forEach((btn) => {
-    const mode = btn.dataset.simMode as LabSimMode | undefined;
-    if (mode && modeLabels[mode]) {
-      btn.textContent = t(modeLabels[mode]);
-      btn.classList.toggle('is-active', mode === activeSimMode);
-    }
-  });
-}
-
-function renderLabShowcase(): void {
-  byId('lab-kicker').textContent = t(UI_COPY.sections.labKicker);
-  byId('lab-title').textContent = t(UI_COPY.sections.labTitle);
-  byId('lab-sub').textContent = t(UI_COPY.sections.labSub);
-  byId('lab-btn-demo').textContent = t(UI_COPY.sections.launchNow);
-  byId('lab-btn-source').textContent = t(UI_COPY.sections.sourceCode);
-  byId('other-systems-label').textContent = t(UI_COPY.sections.otherSystems);
-
-  byId('lab-project-desc').textContent =
-    currentLang === 'zh'
-      ? '面向具身智能数据采集与交互演示的零安装浏览器 3D 机械臂遥操作工作台。支持 5/6/7-DOF 自由度切换、16-DOF 五指灵巧手与双臂协同，内置厨房/办公/产线等 9 个交互场景、零拷贝腕部双目视角及 LeRobot v2.1 / NPZ / RLDS 数据导出，并可通过 WebSocket 直连 MuJoCo / ROS 2。'
-      : 'Zero-install browser 3D hand-gesture robot teleoperation and dual-camera VLA data studio. Supports selectable 5/6/7-DOF manipulators, 16-DOF dexterous hands, bimanual tracking, 9 interactive scenes (Kitchen, Office, Factory, 3D Air-Piano), GPU Wrist Cam PiP, LeRobot v2.1 / NPZ / RLDS export, and WebSocket MuJoCo/ROS 2 bridging.';
-
-  const specs = [
-    {
-      val: '5 / 6 / 7-DOF',
-      key: { zh: '可切换机械臂构型 + 16-DOF 灵巧手', en: 'Selectable Arms + 16-DOF Hand' },
-    },
-    {
-      val: '9 Scenes',
-      key: { zh: '厨房 / 办公 / 产线 VLA 与双臂协同', en: 'Kitchen / Office / Factory & Bimanual' },
-    },
-    {
-      val: 'LeRobot v2.1',
-      key: { zh: '可调频率双目视角 + NPZ / RLDS 导出', en: 'Dual-Cam Capture + NPZ / RLDS' },
-    },
-    {
-      val: 'WS Bridge',
-      key: { zh: '实时流式接入 MuJoCo / ROS 2', en: 'Real-Time MuJoCo / ROS 2 Streaming' },
-    },
-  ];
-
-  byId('lab-spec-grid').innerHTML = specs
-    .map(
-      (s) => `
-      <div class="spec-box">
-        <span class="spec-val">${s.val}</span>
-        <span class="spec-key">${t(s.key)}</span>
-      </div>`,
-    )
-    .join('');
-
-  renderLabPreviewSelection();
-
-  byId('systems-grid').innerHTML = SYSTEM_PROJECTS.map(
-    (sys) => `
-    <article class="system-card">
-      <div class="system-top">
-        <span class="system-metric">${t(sys.metric)}</span>
-        ${
-          sys.url
-            ? `<a href="${sys.url}" target="_blank" rel="noopener noreferrer" class="system-link">GitHub ↗</a>`
-            : ''
-        }
-      </div>
-      <h4 class="system-name">${t(sys.name)}</h4>
-      <p class="system-desc">${t(sys.summary)}</p>
-      <div class="tag-row">
-        ${sys.tags.map((tg) => `<span class="mini-tag">${tg}</span>`).join('')}
-      </div>
-    </article>`,
-  ).join('');
-}
-
-function renderLabPreviewSelection(): void {
-  const item = LAB_PREVIEWS[activePreviewIdx] ?? LAB_PREVIEWS[0];
-  const img = byId<HTMLImageElement>('lab-preview-img');
-  img.src = item.image;
-  img.alt = `WebHand-Teleop — ${t(item.label)}`;
-  byId('lab-preview-caption').textContent = t(item.caption);
-
-  const tabsEl = byId('lab-preview-tabs');
-  tabsEl.innerHTML = LAB_PREVIEWS.map(
-    (p, idx) => `
-    <button
-      type="button"
-      role="tab"
-      aria-selected="${idx === activePreviewIdx}"
-      class="lab-tab-btn ${idx === activePreviewIdx ? 'is-active' : ''}"
-      data-preview-idx="${idx}"
-    >${t(p.label)}</button>`,
-  ).join('');
-
-  tabsEl.querySelectorAll<HTMLButtonElement>('[data-preview-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activePreviewIdx = Number(btn.dataset.previewIdx ?? 0);
-      renderLabPreviewSelection();
+function attachCardSpotlights(): void {
+  document.querySelectorAll<HTMLElement>('.glow-card').forEach((card) => {
+    if (card.dataset.spotBound === '1') return;
+    card.dataset.spotBound = '1';
+    card.addEventListener('pointermove', (e: PointerEvent) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
     });
   });
 }
 
-function renderPublications(): void {
-  byId('research-kicker').textContent = t(UI_COPY.sections.researchKicker);
-  byId('research-title').textContent = t(UI_COPY.sections.researchTitle);
-  byId('research-sub').textContent = t(UI_COPY.sections.researchSub);
+function restartTypewriter(): void {
+  window.clearTimeout(typerTimer);
+  roleIdx = 0;
+  charIdx = 0;
+  deleting = false;
+  const el = byId('role-typer');
 
-  const container = byId('pub-list');
-  container.innerHTML = PUBLICATIONS.map((pub) => {
-    const badgeClass =
-      pub.accent === 'emerald'
-        ? 'badge-emerald'
-        : pub.accent === 'rose'
-          ? 'badge-rose'
-          : 'badge-cyan';
+  const tick = () => {
+    const list = PROFILE.roles[lang];
+    const current = list[roleIdx % list.length];
+    if (!deleting) {
+      charIdx++;
+      el.textContent = current.slice(0, charIdx);
+      if (charIdx >= current.length) {
+        deleting = true;
+        typerTimer = window.setTimeout(tick, 2100);
+        return;
+      }
+      typerTimer = window.setTimeout(tick, lang === 'zh' ? 95 : 52);
+    } else {
+      charIdx--;
+      el.textContent = current.slice(0, Math.max(0, charIdx));
+      if (charIdx <= 0) {
+        deleting = false;
+        roleIdx = (roleIdx + 1) % list.length;
+        typerTimer = window.setTimeout(tick, 320);
+        return;
+      }
+      typerTimer = window.setTimeout(tick, 36);
+    }
+  };
 
-    return `
-    <article class="pub-card" data-accent="${pub.accent}">
-      <div class="pub-top">
-        <div class="pub-meta-left">
-          <span class="pub-index">${pub.index}</span>
-          <span class="accent-badge ${badgeClass}">${t(pub.venue)}</span>
-          <span class="mono-meta">${t(pub.statusTag)}</span>
-        </div>
+  // Start immediately with the first full phrase visible so first paint is never blank
+  const first = PROFILE.roles[lang][0];
+  el.textContent = first;
+  charIdx = first.length;
+  deleting = true;
+  typerTimer = window.setTimeout(tick, 3400);
+}
+
+function renderNavbar(): void {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title =
+    lang === 'zh'
+      ? '吴亚豪 · Yahao Wu — 自主手术机器人与具身智能'
+      : 'Yahao Wu (吴亚豪) — Autonomous Surgical Robotics & Embodied AI';
+
+  byId('brand-title').textContent = lang === 'zh' ? PROFILE.nameZh : PROFILE.nameEn;
+  byId('brand-sub').textContent = lang === 'zh' ? PROFILE.nameEn : PROFILE.nameZh;
+
+  const navCopy: Record<string, BiText> = COPY.nav;
+  document.querySelectorAll<HTMLAnchorElement>('.nav-menu a[data-nav]').forEach((a) => {
+    const key = a.dataset.nav;
+    if (key && navCopy[key]) a.textContent = t(navCopy[key]);
+  });
+
+  const fxBtn = byId('fx-toggle');
+  fxBtn.textContent = fxEnabled ? t(COPY.fx.on) : t(COPY.fx.off);
+  fxBtn.setAttribute('aria-pressed', String(fxEnabled));
+
+  document.querySelectorAll<HTMLSpanElement>('.lang-item').forEach((s) => {
+    s.classList.toggle('is-active', s.dataset.lang === lang);
+  });
+}
+
+function renderHero(): void {
+  byId('hero-name').textContent = lang === 'zh' ? PROFILE.nameZh : PROFILE.nameEn;
+  byId('hero-name-alt').textContent = lang === 'zh' ? PROFILE.nameEn : PROFILE.nameZh;
+  byId('hero-school').textContent = `${t(PROFILE.school)} · ${t(PROFILE.advisor)}`;
+  byId('hero-submeta').textContent = `${t(PROFILE.undergrad)} · ${PROFILE.email}`;
+  byId('hero-intro').textContent = t(PROFILE.intro);
+
+  byId('btn-explore').textContent = `${t(COPY.hero.ctaExplore)} ↓`;
+  byId('btn-launch-lab').textContent = `${t(COPY.hero.ctaLab)} ↗`;
+  byId('btn-copy-email').textContent = t(COPY.hero.ctaEmail);
+  byId('hero-tip').textContent = t(COPY.hero.clickTip);
+
+  const modes: Record<HologramMode, BiText> = COPY.hero.modes;
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+    const m = btn.dataset.mode as HologramMode | undefined;
+    if (m && modes[m]) {
+      btn.textContent = t(modes[m]);
+      btn.classList.toggle('is-active', m === activeMode);
+    }
+  });
+
+  byId('hero-stats').innerHTML = PROFILE.stats
+    .map(
+      (s) => `
+      <div class="stat-card glow-card">
+        <span class="stat-val">${s.val}</span>
+        <span class="stat-desc">${t(s.desc)}</span>
+      </div>`,
+    )
+    .join('');
+}
+
+function renderVision(): void {
+  byId('vision-title').textContent = t(COPY.sections.visionTitle);
+  byId('vision-sub').textContent = t(COPY.sections.visionSub);
+
+  byId('vision-flow').innerHTML = RESEARCH_THREADS.map(
+    (item, idx) => `
+    <article class="vision-card glow-card" data-accent="${item.accent}">
+      <div class="vision-top">
+        <span class="vision-step">STEP ${item.step}</span>
+        ${idx < RESEARCH_THREADS.length - 1 ? '<span class="vision-arrow" aria-hidden="true">→</span>' : '<span class="vision-arrow" aria-hidden="true">✦</span>'}
       </div>
+      <h3 class="vision-title">${t(item.title)}</h3>
+      <p class="vision-sub">${t(item.subtitle)}</p>
+      <p class="vision-detail">${t(item.detail)}</p>
+      <div class="vision-proof">${t(item.proof)}</div>
+    </article>`,
+  ).join('');
+}
 
-      <h3 class="pub-title">${pub.title}</h3>
-      <p class="pub-authors">${pub.authorsHtml}</p>
-      <p class="pub-summary">${t(pub.summary)}</p>
+function renderPublications(): void {
+  byId('pub-title').textContent = t(COPY.sections.pubTitle);
+  byId('pub-sub').textContent = t(COPY.sections.pubSub);
 
-      <div class="pub-metrics">
-        ${pub.metrics
+  const stack = byId('pub-stack');
+  stack.innerHTML = PUBLICATIONS.map((p) => {
+    const chipClass =
+      p.accent === 'violet' ? 'chip-violet' : p.accent === 'pink' ? 'chip-pink' : 'chip-cyan';
+    return `
+    <article class="pub-card glow-card" data-accent="${p.accent}">
+      <div class="pub-badges">
+        <span class="chip ${chipClass}">${t(p.venue)}</span>
+        <span class="chip chip-emerald">${t(p.roleBadge)}</span>
+      </div>
+      <h3 class="pub-title">${p.title}</h3>
+      <p class="pub-authors">${p.authorsHtml}</p>
+      <p class="pub-summary">${t(p.summary)}</p>
+
+      <div class="metric-row">
+        ${p.metrics
           .map(
             (m) => `
-          <div class="metric-pill">
-            <span class="metric-val">${m.value}</span>
-            <span class="metric-lbl">${t(m.label)}</span>
+          <div class="metric-box">
+            <span class="metric-num">${m.value}</span>
+            <span class="metric-text">${t(m.label)}</span>
           </div>`,
           )
           .join('')}
       </div>
 
-      <div class="pub-footer">
-        <div class="tag-row">
-          ${pub.tags.map((tg) => `<span class="mini-tag">${tg}</span>`).join('')}
+      <div class="pub-bottom">
+        <div class="tag-group">
+          ${p.tags.map((tg) => `<span class="tag">${tg}</span>`).join('')}
         </div>
-        <div class="pub-actions">
+        <div class="pub-btns">
           ${
-            pub.linkUrl && pub.linkLabel
-              ? `<a href="${pub.linkUrl}" target="_blank" rel="noopener noreferrer" class="mini-btn">${t(pub.linkLabel)} ↗</a>`
+            p.linkUrl && p.linkLabel
+              ? `<a href="${p.linkUrl}" target="_blank" rel="noopener noreferrer" class="small-btn">${t(p.linkLabel)} ↗</a>`
               : ''
           }
-          <button type="button" class="mini-btn" data-bib-toggle="${pub.id}">BibTeX</button>
-          <button type="button" class="mini-btn" data-bib-copy="${pub.id}">${t(UI_COPY.sections.copyBibtex)}</button>
+          <button type="button" class="small-btn" data-bib-toggle="${p.id}">BibTeX</button>
+          <button type="button" class="small-btn" data-bib-copy="${p.id}">${t(COPY.sections.copyBibtex)}</button>
         </div>
       </div>
 
-      <pre class="bibtex-box" id="bib-${pub.id}">${pub.bibtex}</pre>
+      <pre class="bibtex-pre" id="bib-${p.id}">${p.bibtex}</pre>
     </article>`;
   }).join('');
 
-  container.querySelectorAll<HTMLButtonElement>('[data-bib-toggle]').forEach((btn) => {
+  stack.querySelectorAll<HTMLButtonElement>('[data-bib-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.bibToggle;
-      if (!id) return;
-      const box = document.getElementById(`bib-${id}`);
+      const box = document.getElementById(`bib-${btn.dataset.bibToggle}`);
       box?.classList.toggle('is-open');
     });
   });
 
-  container.querySelectorAll<HTMLButtonElement>('[data-bib-copy]').forEach((btn) => {
+  stack.querySelectorAll<HTMLButtonElement>('[data-bib-copy]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.bibCopy;
-      const pub = PUBLICATIONS.find((p) => p.id === id);
-      if (pub) {
-        void copyText(pub.bibtex, t(UI_COPY.sections.copiedBibtex));
-      }
+      const pub = PUBLICATIONS.find((item) => item.id === btn.dataset.bibCopy);
+      if (pub) void copyClipboard(pub.bibtex, t(COPY.sections.copiedBibtex));
     });
   });
 }
 
-function renderExperiences(): void {
-  byId('exp-kicker').textContent = t(UI_COPY.sections.expKicker);
-  byId('exp-title').textContent = t(UI_COPY.sections.expTitle);
+function renderTimeline(): void {
+  byId('timeline-title').textContent = t(COPY.sections.timelineTitle);
+  byId('timeline-sub').textContent = t(COPY.sections.timelineSub);
 
-  byId('exp-grid').innerHTML = EXPERIENCES.map((exp) => {
+  byId('timeline-track').innerHTML = TIMELINE.map((item) => {
     const badgeClass =
-      exp.accent === 'emerald'
-        ? 'badge-emerald'
-        : exp.accent === 'rose'
-          ? 'badge-rose'
-          : 'badge-cyan';
+      item.accent === 'emerald'
+        ? 'chip-emerald'
+        : item.accent === 'pink'
+          ? 'chip-pink'
+          : item.accent === 'violet'
+            ? 'chip-violet'
+            : 'chip-cyan';
 
     return `
-    <article class="exp-card">
-      <div class="exp-top">
-        <span class="exp-period">${exp.period}</span>
-        ${
-          exp.highlight
-            ? `<span class="accent-badge ${badgeClass}">${t(exp.highlight)}</span>`
-            : `<span class="exp-loc">${t(exp.location)}</span>`
-        }
-      </div>
-      <h3 class="exp-role">${t(exp.role)}</h3>
-      <p class="exp-org">${t(exp.org)}${exp.highlight ? ` · ${t(exp.location)}` : ''}</p>
-      <p class="exp-summary">${t(exp.summary)}</p>
-      <div class="tag-row">
-        ${exp.tags.map((tg) => `<span class="mini-tag">${tg}</span>`).join('')}
-      </div>
-    </article>`;
-  }).join('');
-}
-
-function renderAwards(): void {
-  byId('awards-kicker').textContent = t(UI_COPY.sections.awardsKicker);
-  byId('awards-title').textContent = t(UI_COPY.sections.awardsTitle);
-
-  byId('awards-ledger').innerHTML = AWARDS.map((aw) => {
-    const badgeClass =
-      aw.accent === 'emerald'
-        ? 'badge-emerald'
-        : aw.accent === 'rose'
-          ? 'badge-rose'
-          : 'badge-cyan';
-
-    return `
-    <div class="award-row">
-      <span class="award-date">${aw.date}</span>
-      <div>
-        <span class="accent-badge ${badgeClass}">${t(aw.tier)}</span>
-      </div>
-      <div class="award-content">
-        <div class="award-title">${t(aw.title)}</div>
-        <div class="award-org">${t(aw.org)}</div>
-      </div>
+    <div class="timeline-entry" data-accent="${item.accent}">
+      <span class="timeline-dot" aria-hidden="true"></span>
+      <article class="timeline-card glow-card">
+        <div class="timeline-top">
+          <div class="timeline-meta-left">
+            <span class="timeline-period">${item.period}</span>
+            <span class="timeline-cat">· ${t(item.category)}</span>
+          </div>
+          ${item.badge ? `<span class="chip ${badgeClass}">${t(item.badge)}</span>` : ''}
+        </div>
+        <h3 class="timeline-title">${t(item.title)}</h3>
+        <p class="timeline-org">${t(item.org)}</p>
+        <p class="timeline-summary">${t(item.summary)}</p>
+        <div class="tag-group">
+          ${item.tags.map((tg) => `<span class="tag">${tg}</span>`).join('')}
+        </div>
+      </article>
     </div>`;
   }).join('');
 }
 
-function renderFooter(): void {
-  byId('footer-identity').textContent =
-    currentLang === 'zh'
-      ? `${PROFILE.nameZh} · ${PROFILE.nameEn} · 杭州电子科技大学`
-      : `${PROFILE.nameEn} (${PROFILE.nameZh}) · Hangzhou Dianzi University`;
-  byId('footer-note').textContent = t(UI_COPY.footer.builtNote);
-  updateHangzhouClock();
+function renderLab(): void {
+  byId('lab-title').textContent = t(COPY.sections.labTitle);
+  byId('lab-sub').textContent = t(COPY.sections.labSub);
+  byId('lab-demo-btn').textContent = `${t(COPY.sections.labDemoBtn)} ↗`;
+  byId('lab-code-btn').textContent = `${t(COPY.sections.labCodeBtn)} ↗`;
+  byId('other-projects-title').textContent = t(COPY.sections.otherProjects);
+
+  byId('lab-desc').textContent =
+    lang === 'zh'
+      ? '面向科研人员与机器人爱好者的零安装浏览器 3D 手势遥操作与具身数据采集平台，打开网页即可直接上手。'
+      : 'A zero-install browser studio for real-time hand-gesture 3D robot teleoperation and dual-camera VLA dataset recording.';
+
+  const points =
+    lang === 'zh'
+      ? [
+          '支持 5/6/7-DOF 机械臂切换、16-DOF 五指灵巧手与左右手双臂协同',
+          '内置厨房 / 办公 / 工厂 VLA、抓娃娃、3D 空中钢琴等 9 大交互场景',
+          '零拷贝腕部双目视角，支持 LeRobot v2.1 / NPZ / RLDS 数据导出与 MuJoCo / ROS 2 桥接',
+        ]
+      : [
+          'Selectable 5/6/7-DOF arms, 16-DOF dexterous hand & independent bimanual control',
+          '9 interactive environments including Kitchen/Office/Factory VLA & 3D Air-Piano',
+          'Dual-camera LeRobot v2.1 / NPZ / RLDS export plus WebSocket MuJoCo/ROS 2 bridge',
+        ];
+
+  byId('lab-highlights').innerHTML = points.map((pt) => `<li>${pt}</li>`).join('');
+
+  renderLabPreview();
+
+  byId('projects-grid').innerHTML = PROJECTS.map(
+    (p) => `
+    <article class="project-card glow-card">
+      <div class="project-top">
+        <span class="project-metric">${t(p.highlight)}</span>
+        ${
+          p.url
+            ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="project-link">GitHub ↗</a>`
+            : ''
+        }
+      </div>
+      <h4 class="project-name">${t(p.name)}</h4>
+      <p class="project-summary">${t(p.summary)}</p>
+      <div class="tag-group">
+        ${p.tags.map((tg) => `<span class="tag">${tg}</span>`).join('')}
+      </div>
+    </article>`,
+  ).join('');
 }
 
-function updateHangzhouClock(): void {
-  const clockEl = document.getElementById('hangzhou-clock');
-  if (!clockEl) return;
-  const now = new Date();
-  const timeStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Shanghai',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(now);
-  clockEl.textContent = `${t(UI_COPY.footer.hangzhouTime)} ${timeStr} UTC+8`;
+function renderLabPreview(): void {
+  const item = LAB_PREVIEWS[activePreview] ?? LAB_PREVIEWS[0];
+  const img = byId<HTMLImageElement>('lab-preview-img');
+  img.src = item.image;
+  img.alt = `WebHand-Teleop — ${t(item.label)}`;
+  byId('lab-caption').textContent = t(item.caption);
+
+  const pills = byId('lab-scene-pills');
+  pills.innerHTML = LAB_PREVIEWS.map(
+    (p, idx) => `
+    <button
+      type="button"
+      role="tab"
+      aria-selected="${idx === activePreview}"
+      class="scene-pill ${idx === activePreview ? 'is-active' : ''}"
+      data-preview="${idx}"
+    >${t(p.label)}</button>`,
+  ).join('');
+
+  pills.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activePreview = Number(btn.dataset.preview ?? 0);
+      renderLabPreview();
+    });
+  });
+}
+
+function renderAwardsAndContact(): void {
+  byId('awards-title').textContent = t(COPY.sections.awardsTitle);
+  byId('awards-sub').textContent = t(COPY.sections.awardsSub);
+
+  byId('awards-grid').innerHTML = AWARDS.map((aw) => {
+    const chip =
+      aw.accent === 'gold' ? 'chip-gold' : aw.accent === 'violet' ? 'chip-violet' : 'chip-cyan';
+    return `
+    <article class="award-card glow-card">
+      <div class="award-top">
+        <span class="chip ${chip}">${t(aw.tier)}</span>
+        <span class="award-date">${aw.date}</span>
+      </div>
+      <h3 class="award-title">${t(aw.title)}</h3>
+      <p class="award-detail">${t(aw.detail)}</p>
+    </article>`;
+  }).join('');
+
+  byId('contact-title').textContent = t(COPY.sections.contactTitle);
+  byId('contact-sub').textContent = t(COPY.sections.contactSub);
+  byId('footer-copy').textContent =
+    lang === 'zh'
+      ? `© 2026 吴亚豪 (Yahao Wu) · 杭州电子科技大学`
+      : `© 2026 Yahao Wu (吴亚豪) · Hangzhou Dianzi University`;
 }
 
 function renderAll(): void {
   renderNavbar();
   renderHero();
-  renderLabShowcase();
+  renderVision();
   renderPublications();
-  renderExperiences();
-  renderAwards();
-  renderFooter();
+  renderTimeline();
+  renderLab();
+  renderAwardsAndContact();
+  attachCardSpotlights();
+  restartTypewriter();
 }
 
-function init3DStage(): void {
-  const host = byId<HTMLDivElement>('hero-3d-stage');
-  const stateBadge = byId<HTMLSpanElement>('sim-state-badge');
-  const rcmErr = byId<HTMLSpanElement>('sim-rcm-err');
-  const jointsA = byId<HTMLSpanElement>('sim-joints-a');
-  const jointsB = byId<HTMLSpanElement>('sim-joints-b');
+function initScrollEffects(): void {
+  const progressBar = byId('scroll-progress');
+  const updateScroll = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, (window.scrollY / max) * 100);
+    progressBar.style.width = `${pct}%`;
+  };
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  updateScroll();
 
-  try {
-    heroScene = new SurgicalLabHeroScene(host, (snap) => {
-      stateBadge.textContent = snap.stateLabel;
-      stateBadge.classList.toggle('is-recovering', snap.stateLabel.includes('RECOVER'));
-      rcmErr.textContent = `RCM ${snap.rcmErrorMm.toFixed(2)} mm`;
-      const fmt = (arr: [number, number, number]) =>
-        arr.map((v) => `${v >= 0 ? '+' : ''}${Math.round(v)}°`).join(', ');
-      jointsA.textContent = `ENDO [${fmt(snap.armAJoints)}]`;
-      jointsB.textContent = `NURSE [${fmt(snap.armBJoints)}]`;
+  // Safe scroll reveal: only subtly pre-dim elements well below the current viewport
+  const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const revealAllVisible = () => {
+    const vh = window.innerHeight || 900;
+    revealEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 1.15) {
+        el.classList.remove('will-reveal');
+        el.classList.add('is-revealed');
+      }
     });
-  } catch {
-    stateBadge.textContent = '3D FALLBACK';
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-sim-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.simMode as LabSimMode | undefined;
-      if (!mode) return;
-      activeSimMode = mode;
-      heroScene?.setMode(mode);
-      document.querySelectorAll<HTMLButtonElement>('[data-sim-mode]').forEach((other) => {
-        other.classList.toggle('is-active', other.dataset.simMode === mode);
-      });
-    });
+  };
+  revealEls.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top > (window.innerHeight || 900) * 1.15) {
+      el.classList.add('will-reveal');
+    } else {
+      el.classList.add('is-revealed');
+    }
   });
-}
 
-function initScrollSpy(): void {
-  const sections = ['lab', 'research', 'experience', 'awards']
-    .map((id) => document.getElementById(id))
-    .filter((el): el is HTMLElement => el !== null);
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-links a[data-nav]'));
-
-  const observer = new IntersectionObserver(
+  const revealObs = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          const id = entry.target.id;
-          links.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === id));
+          entry.target.classList.remove('will-reveal');
+          entry.target.classList.add('is-revealed');
+          revealObs.unobserve(entry.target);
         }
       });
     },
-    { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 },
+    { threshold: 0.01, rootMargin: '80px 0px 80px 0px' },
   );
+  revealEls.forEach((el) => revealObs.observe(el));
+  window.addEventListener('hashchange', revealAllVisible);
+  window.addEventListener('scroll', revealAllVisible, { passive: true });
 
-  sections.forEach((sec) => observer.observe(sec));
+  // Scroll-spy nav highlight
+  const ids = ['vision', 'publications', 'timeline', 'lab', 'awards'];
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-menu a[data-nav]'));
+  const spyObs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === entry.target.id));
+        }
+      });
+    },
+    { rootMargin: '-30% 0px -58% 0px' },
+  );
+  ids.forEach((id) => {
+    const sec = document.getElementById(id);
+    if (sec) spyObs.observe(sec);
+  });
+}
+
+function initCanvases(): void {
+  const bgCanvas = byId<HTMLCanvasElement>('starfield-canvas');
+  const fxCanvas = byId<HTMLCanvasElement>('clickfx-canvas');
+  try {
+    starfield = new CyberStarfieldEngine(bgCanvas, fxCanvas);
+  } catch {
+    // Graceful fallback if 2D canvas unavailable
+  }
+
+  const holoHost = byId<HTMLDivElement>('hologram-host');
+  try {
+    hologram = new CyberHologramStage(holoHost);
+  } catch {
+    // Graceful fallback if WebGL unavailable
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.mode as HologramMode | undefined;
+      if (!m) return;
+      activeMode = m;
+      hologram?.setMode(m);
+      document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mode === m);
+      });
+    });
+  });
 }
 
 function bootstrap(): void {
   renderAll();
-  init3DStage();
-  initScrollSpy();
+  initCanvases();
+  initScrollEffects();
 
   byId('lang-toggle').addEventListener('click', () => {
-    currentLang = currentLang === 'zh' ? 'en' : 'zh';
-    window.localStorage.setItem('wu-make-lang', currentLang);
+    lang = lang === 'zh' ? 'en' : 'zh';
+    window.localStorage.setItem('wu-make-lang', lang);
     renderAll();
   });
 
+  byId('fx-toggle').addEventListener('click', () => {
+    fxEnabled = !fxEnabled;
+    starfield?.setEnabled(fxEnabled);
+    renderNavbar();
+  });
+
   const handleCopyEmail = () => {
-    void copyText(PROFILE.email, `${t(UI_COPY.hero.copiedEmail)}: ${PROFILE.email}`);
+    void copyClipboard(PROFILE.email, `${t(COPY.hero.copiedEmail)}: ${PROFILE.email}`);
   };
   byId('btn-copy-email').addEventListener('click', handleCopyEmail);
-  byId('footer-copy-email').addEventListener('click', handleCopyEmail);
+  byId('contact-copy-email').addEventListener('click', handleCopyEmail);
 
-  window.setInterval(updateHangzhouClock, 1000);
-  window.addEventListener('beforeunload', () => heroScene?.dispose());
+  window.addEventListener('beforeunload', () => {
+    starfield?.dispose();
+    hologram?.dispose();
+    window.clearTimeout(typerTimer);
+  });
 }
 
 bootstrap();

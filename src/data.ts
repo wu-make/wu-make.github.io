@@ -5,12 +5,20 @@ export interface BiText {
   en: string;
 }
 
+export interface ResearchThread {
+  step: string;
+  title: BiText;
+  subtitle: BiText;
+  detail: BiText;
+  proof: BiText;
+  accent: 'cyan' | 'violet' | 'pink';
+}
+
 export interface PublicationItem {
   id: string;
-  index: string;
   venue: BiText;
-  statusTag: BiText;
-  accent: 'cyan' | 'emerald' | 'rose';
+  roleBadge: BiText;
+  accent: 'cyan' | 'violet' | 'pink';
   title: string;
   authorsHtml: string;
   summary: BiText;
@@ -21,23 +29,15 @@ export interface PublicationItem {
   bibtex: string;
 }
 
-export interface ExperienceItem {
+export interface TimelineItem {
   period: string;
-  role: BiText;
-  org: BiText;
-  location: BiText;
-  highlight?: BiText;
-  summary: BiText;
-  tags: string[];
-  accent: 'cyan' | 'emerald' | 'rose';
-}
-
-export interface AwardItem {
-  date: string;
-  tier: BiText;
+  category: BiText;
   title: BiText;
   org: BiText;
-  accent: 'cyan' | 'emerald' | 'rose';
+  badge?: BiText;
+  summary: BiText;
+  tags: string[];
+  accent: 'cyan' | 'violet' | 'pink' | 'emerald';
 }
 
 export interface LabPreview {
@@ -47,24 +47,30 @@ export interface LabPreview {
   image: string;
 }
 
-export interface SystemProject {
+export interface ProjectCard {
   name: BiText;
-  metric: BiText;
+  highlight: BiText;
   summary: BiText;
   tags: string[];
   url?: string;
 }
 
+export interface AwardItem {
+  date: string;
+  tier: BiText;
+  title: BiText;
+  detail: BiText;
+  accent: 'gold' | 'cyan' | 'violet';
+}
+
 export const PROFILE = {
   nameZh: '吴亚豪',
   nameEn: 'Yahao Wu',
-  handle: 'wu-make',
   email: 'w476667635@163.com',
   githubUrl: 'https://github.com/wu-make',
   webhandUrl: 'https://wu-make.github.io/webhand-teleop/',
   webhandRepoUrl: 'https://github.com/wu-make/webhand-teleop',
-  coordinates: '30.31°N · 120.34°E · HANGZHOU',
-  affiliation: {
+  school: {
     zh: '杭州电子科技大学 · 自动化学院硕士在读',
     en: 'M.S. Student · School of Automation, Hangzhou Dianzi University',
   },
@@ -72,113 +78,92 @@ export const PROFILE = {
     zh: '导师：李顺磊 教授',
     en: 'Advisor: Prof. Shunlei Li',
   },
-  education: [
-    {
-      period: '2025 – Present',
-      degree: { zh: '自动化 · 硕士在读', en: 'M.S. in Automation' },
-      school: { zh: '杭州电子科技大学 (HDU)', en: 'Hangzhou Dianzi University (HDU)' },
-    },
-    {
-      period: '2021 – 2025',
-      degree: { zh: '工学学士', en: 'B.Eng.' },
-      school: { zh: '江西理工大学 (JXUST)', en: 'Jiangxi University of Science & Technology' },
-    },
-  ],
-  bio: {
-    zh: '专注自主手术机器人、具身智能（VLM/VLA）与双机协同自愈系统研究。致力于将视觉语言决策、高精度 RCM 运动控制与多视角故障恢复落地至真实医疗机械臂与开源交互式仿真平台。',
-    en: 'Researching autonomous surgical robotics, Vision-Language-Action (VLA) control, and compositional multi-arm self-healing. Focused on bridging vision-language reasoning, constrained RCM kinematics, and multi-view failure recovery on real surgical manipulators and open-source 3D labs.',
+  undergrad: {
+    zh: '本科：江西理工大学（2021–2025）',
+    en: 'B.Eng.: Jiangxi University of Science & Technology (2021–2025)',
   },
-  researchPillars: [
-    { zh: '自主手术机器人 · IBVS-RCM', en: 'Surgical Robotics · IBVS-RCM' },
-    { zh: '具身智能 · VLM / VLA 控制', en: 'Embodied AI · VLM / VLA Control' },
-    { zh: '双臂多视角故障诊断与自愈', en: 'Dual-Arm Fault Self-Healing' },
-    { zh: 'WebGL 3D 遥操作与数据采集', en: 'WebGL 3D Teleop & VLA Data' },
-  ],
-  quickHighlights: [
-    {
-      value: "IROS '25",
-      label: { zh: 'Workshop 最佳海报', en: 'Workshop Best Poster' },
-    },
-    {
-      value: "YAC '26",
-      label: { zh: '一作 · 腹腔镜导航', en: '1st Author · Laparoscopy' },
-    },
-    {
-      value: "MARSS '26",
-      label: { zh: 'CAIR×TUM 卓越奖', en: 'CAIR×TUM Outstanding' },
-    },
-    {
-      value: "GEDC '26",
-      label: { zh: '研电赛全国三等奖', en: 'National Finals 3rd' },
-    },
+  roles: {
+    zh: [
+      '自主手术机器人研究者',
+      '具身智能 VLM / VLA 探索者',
+      '双臂多视角自愈系统开发者',
+      '开源 3D 交互遥操作作者',
+    ],
+    en: [
+      'Autonomous Surgical Robotics Researcher',
+      'Embodied AI (VLM / VLA) Builder',
+      'Dual-Arm Self-Healing Systems Engineer',
+      'Open-Source 3D Teleop Creator',
+    ],
+  },
+  intro: {
+    zh: '我致力于让手术机器人与通用机械臂真正具备“看得懂场景、控得稳精度、出故障能自愈”的自主能力。从一作论文、活体动物手术验证、医疗巨头校企联合研发，到零安装开源 3D 机械臂实验室，我喜欢把前沿算法真正做成跑得通、用得上的系统。',
+    en: 'I build autonomous surgical robots and embodied manipulation systems that see clearly, move precisely under RCM constraints, and recover gracefully from failures — spanning first-author publications, in-vivo validation, industry R&D with MicroPort MedBot, and open-source 3D teleoperation tools.',
+  },
+  stats: [
+    { val: "IROS '25", desc: { zh: 'Workshop 最佳海报奖', en: 'Workshop Best Poster' } },
+    { val: "YAC '26", desc: { zh: '第一作者 · 腹腔镜导航', en: '1st Author · Laparoscopy' } },
+    { val: "MARSS '26", desc: { zh: 'CAIR×TUM 黑客松卓越奖', en: 'CAIR×TUM Outstanding' } },
+    { val: "GEDC '26", desc: { zh: '研电赛全国总决赛三等奖', en: 'National Finals 3rd' } },
   ],
 };
 
-export const LAB_PREVIEWS: LabPreview[] = [
+/**
+ * Narrative core: connects every paper, grant, industry project & open-source tool
+ * into ONE crystal-clear 3-stage research story.
+ */
+export const RESEARCH_THREADS: ResearchThread[] = [
   {
-    id: 'kitchen',
-    label: { zh: '厨房 VLA 采集', en: 'Kitchen VLA' },
-    caption: {
-      zh: '7-DOF 机械臂斜角抓取 + 腕部双目视角 + LeRobot v2.1 格式实时录制',
-      en: '7-DOF tilted grasp + GPU Wrist Cam PiP + LeRobot v2.1 dual-cam export',
+    step: '01',
+    title: { zh: '看得准 · 自主手术视野导航', en: 'Perceive · Autonomous Surgical Navigation' },
+    subtitle: { zh: '从事件图策略挖掘到 VLM 闭环视觉伺服', en: 'Event-Graph Strategy Mining → VLM + IBVS-RCM' },
+    detail: {
+      zh: '针对微创手术中视野遮挡与人工扶镜抖动痛点，先离线挖掘专家操作策略基元，再由视觉语言模型在线输出 6-DoF 导航指令并叠加 IBVS-RCM 运动学约束。',
+      en: 'Combines offline surgical strategy mining from attributed event graphs with online VLM 6-DoF camera guidance and constrained IBVS-RCM execution.',
     },
-    image: './previews/preview.png',
+    proof: { zh: 'YAC 2026 一作 · 微创医疗机器人合作 · T-RO 在投', en: 'YAC 2026 1st Author · MicroPort MedBot · T-RO Sub.' },
+    accent: 'cyan',
   },
   {
-    id: 'bimanual',
-    label: { zh: '双臂协同', en: 'Bimanual' },
-    caption: {
-      zh: 'MediaPipe 左右手同步独立映射至双 6-DOF 机械臂协作台',
-      en: 'Independent left/right hand tracking mapped to dual 6-DOF arms',
+    step: '02',
+    title: { zh: '控得稳 · 双臂协同与故障自愈', en: 'Recover · Dual-Arm Compositional Self-Healing' },
+    subtitle: { zh: '多视角异常感知 + 可验证恢复记忆库', en: 'Multi-View Fault Diagnosis + Verified Recovery' },
+    detail: {
+      zh: '在手术护士臂与内窥镜臂协同场景下，打通多视角故障诊断、大模型组合自愈策略与执行前安全校核（CHECKSKILL），让系统在面对未见组合故障时也能可靠脱困。',
+      en: 'Unifies multi-view vision diagnosis, compositional LLM recovery planning, and pre-execution safety validation across dual surgical manipulators.',
     },
-    image: './previews/bimanual.png',
+    proof: { zh: 'CoHeal 在投 · 2026 省级创新基金 · 研电赛国三 · 浙大合作', en: 'CoHeal Under Review · Provincial Grant · GEDC National 3rd' },
+    accent: 'violet',
   },
   {
-    id: 'dexterous',
-    label: { zh: '16-DOF 灵巧手', en: '16-DOF Hand' },
-    caption: {
-      zh: '五指关节级运动学重定向与实时力闭合抓取',
-      en: 'Per-finger joint kinematic retargeting for 16-DOF dexterous grasping',
+    step: '03',
+    title: { zh: '用得上 · 具身交互与开源生态', en: 'Ship · Medical AI Interfaces & Open-Source 3D' },
+    subtitle: { zh: '从医疗语音超声对话代理到浏览器 3D VLA 工作台', en: 'Medical VLM Agents & Zero-Install 3D VLA Studio' },
+    detail: {
+      zh: '把研究向外延伸为真实可交互系统：在 MARSS 黑客松落地 Unity+Python 双机超声 VLM 对话界面，并开源零安装浏览器手势遥操作与双目 VLA 数据采集平台。',
+      en: 'Translates research into interactive tools: a Unity + Python VLM ultrasound conversational agent at MARSS and the browser-native WebHand-Teleop 3D lab.',
     },
-    image: './previews/dexterous.png',
-  },
-  {
-    id: 'factory',
-    label: { zh: '工业产线分拣', en: 'Factory VLA' },
-    caption: {
-      zh: '面向真实产线分拣任务的多自由度遥操作与 WebSocket MuJoCo/ROS2 桥接',
-      en: 'Industrial pick-and-sort teleoperation with WebSocket MuJoCo/ROS2 bridge',
-    },
-    image: './previews/factory.png',
-  },
-  {
-    id: 'piano',
-    label: { zh: '3D 空中钢琴', en: '3D Air-Piano' },
-    caption: {
-      zh: '基于 Web Audio API 的实时 3D 手势交互与音频合成体验',
-      en: 'Real-time 3D spatial hand-gesture piano synthesis via Web Audio API',
-    },
-    image: './previews/piano.png',
+    proof: { zh: 'MARSS 2026 Outstanding · WebHand-Teleop 在线开源', en: 'MARSS 2026 Outstanding · Live WebHand-Teleop' },
+    accent: 'pink',
   },
 ];
 
 export const PUBLICATIONS: PublicationItem[] = [
   {
     id: 'yac2026',
-    index: '01',
-    venue: { zh: 'YAC 2026 · 第一作者', en: 'YAC 2026 · First Author' },
-    statusTag: { zh: '会议论文', en: 'Conference' },
+    venue: { zh: 'YAC 2026', en: 'YAC 2026' },
+    roleBadge: { zh: '第一作者', en: 'First Author' },
     accent: 'cyan',
     title: 'VLM-Based Autonomous Laparoscopic Navigation',
-    authorsHtml: '<strong>Yahao Wu</strong>, Keyu Zhou, Shunlei Li*',
+    authorsHtml: '<strong>Yahao Wu (吴亚豪)</strong>, Keyu Zhou, Shunlei Li*',
     summary: {
-      zh: '提出面向腹腔镜自主视野导航的策略引导分层控制框架：离线通过属性事件图与加权对称 NMF 挖掘 12 类手术操作策略基元，在线由 VLM 条件生成 6-DoF 离散导航指令并结合 IBVS-RCM 约束在 7-DOF 珞石 ER7Pro 机械臂上闭环执行。',
-      en: 'A strategy-grounded hierarchical laparoscopic camera control framework coupling offline attributed event-graph strategy mining (GAAE + weighted symmetric NMF) with online VLM 6-DoF discrete navigation and IBVS-RCM execution on a 7-DoF ROKAE ER7Pro manipulator.',
+      zh: '提出策略引导的分层腹腔镜自主导航框架：离线基于属性事件图与加权对称 NMF 挖掘 12 类手术视野策略，在线由 VLM 条件生成 6-DoF 控制动作并经 IBVS-RCM 约束在 7-DOF 珞石 ER7Pro 机械臂上实机闭环验证。',
+      en: 'Strategy-grounded hierarchical laparoscopic camera control pairing offline event-graph strategy mining (GAAE + weighted symmetric NMF) with online VLM 6-DoF control and IBVS-RCM execution on a 7-DoF ROKAE ER7Pro manipulator.',
     },
     metrics: [
       { value: '-35.26%', label: { zh: '视野中心误差降低', en: 'FoV Centering Error' } },
       { value: '-62.33%', label: { zh: '画面抖动降低', en: 'Image Shaking' } },
-      { value: '0.86', label: { zh: '事件图解析 F1', en: 'Event Parsing F1' } },
+      { value: '0.86', label: { zh: '事件解析 F1', en: 'Event F1' } },
     ],
     tags: ['Laparoscopic Navigation', 'VLM Control', 'IBVS-RCM', 'ROKAE ER7Pro'],
     bibtex: `@inproceedings{wu2026vlm_laparoscopic,
@@ -190,21 +175,20 @@ export const PUBLICATIONS: PublicationItem[] = [
   },
   {
     id: 'coheal',
-    index: '02',
-    venue: { zh: '在投论文 · 双盲审稿中', en: 'Under Review · Double-Blind' },
-    statusTag: { zh: '双机自愈框架', en: 'Self-Healing' },
-    accent: 'emerald',
+    venue: { zh: '在投论文 · 2026', en: 'Under Review · 2026' },
+    roleBadge: { zh: '双盲审稿中', en: 'Double-Blind' },
+    accent: 'violet',
     title: 'CoHeal: Compositional Self-Healing for Dual-Arm Surgical Assistance Robots',
-    authorsHtml: '<strong>Yahao Wu</strong> et al. <em>(Double-Blind Manuscript Under Review)</em>',
+    authorsHtml: '<strong>Yahao Wu (吴亚豪)</strong> et al. <em>(Manuscript Under Double-Blind Review)</em>',
     summary: {
-      zh: '针对手术护士臂（Unitree Z1）与内窥镜臂（ROKAE ER7 Pro）双机协同场景，融合多视角视觉诊断、离线归纳统一自愈策略、可验证恢复记忆库与执行前安全校核机制，在离体模型与活体猪胆囊切除实验中实现跨未见组合故障的自主恢复。',
-      en: 'A multi-view, multimodal compositional self-healing framework for dual-arm surgical assistance (Unitree Z1 + ROKAE ER7 Pro), combining an offline-induced self-healing policy, verified recovery memory, and pre-execution skill verification validated across ex-vivo and in-vivo porcine cholecystectomy.',
+      zh: '面向双臂协同手术辅助平台（Unitree Z1 护士臂 + ROKAE ER7 Pro 内窥镜臂），结合多视角异常诊断、离线归纳统一自愈策略、可验证恢复记忆与执行前技能安全校验，在离体与活体猪胆囊切除实验中实现高鲁棒自愈。',
+      en: 'Multi-view, multimodal compositional self-healing framework for dual-arm surgical assistance (Unitree Z1 + ROKAE ER7 Pro), combining offline-induced policy, verified recovery memory, and pre-execution skill checks validated ex-vivo and in-vivo.',
     },
     metrics: [
-      { value: '81.6%', label: { zh: '离体故障恢复成功率', en: 'Ex-Vivo Recovery (RSR)' } },
-      { value: '71.4%', label: { zh: '未见组合故障恢复', en: 'Unseen Fault Compositions' } },
-      { value: '78.9%', label: { zh: '活体动物迁移成功率', en: 'In-Vivo Transfer RSR' } },
-      { value: '100%', label: { zh: '执行前技能安全校验', en: 'Pre-Exec Skill Gate' } },
+      { value: '81.6%', label: { zh: '离体故障恢复率', en: 'Ex-Vivo RSR' } },
+      { value: '71.4%', label: { zh: '未见组合故障恢复', en: 'Unseen Faults' } },
+      { value: '78.9%', label: { zh: '活体动物迁移恢复', en: 'In-Vivo Transfer' } },
+      { value: '100%', label: { zh: '技能安全首检通过', en: 'Pre-Exec Safety' } },
     ],
     tags: ['Dual-Arm Surgery', 'LLM Self-Healing', 'Multi-View Diagnosis', 'In-Vivo Validation'],
     bibtex: `@misc{wu2026coheal,
@@ -216,22 +200,21 @@ export const PUBLICATIONS: PublicationItem[] = [
   },
   {
     id: 'tro2026',
-    index: '03',
-    venue: { zh: 'IEEE T-RO (在投) · arXiv 2026', en: 'IEEE T-RO (Submitted) · arXiv 2026' },
-    statusTag: { zh: '合作作者', en: 'Co-Author' },
-    accent: 'rose',
+    venue: { zh: 'IEEE T-RO (在投)', en: 'IEEE T-RO (Submitted)' },
+    roleBadge: { zh: '合作作者', en: 'Co-Author' },
+    accent: 'pink',
     title: 'Strategy-Supervised Autonomous Laparoscopic Camera Control via Event-Driven Graph Mining',
     authorsHtml: 'Keyu Zhou, Peng Xu, <strong>Yahao Wu</strong>, J. Chen, G. Li, Shunlei Li',
     summary: {
-      zh: '基于事件驱动图挖掘的策略监督自主腹腔镜相机控制方法，系统化建模术中多器械交互时空关系以提升长时程手术自主视野跟随稳定性。',
-      en: 'Strategy-supervised autonomous laparoscopic camera control leveraging event-driven graph mining to model multi-instrument spatial-temporal interactions for robust surgical field tracking.',
+      zh: '基于事件驱动图挖掘的策略监督自主腹腔镜相机控制，系统化建模术中多器械时空交互以提升长时程手术视野跟随的稳定性与泛化性。',
+      en: 'Strategy-supervised autonomous laparoscopic camera control via event-driven graph mining for stable long-horizon surgical field tracking.',
     },
     metrics: [
-      { value: 'arXiv', label: { zh: '2602.20500 预印本', en: '2602.20500 Preprint' } },
+      { value: 'arXiv:2602.20500', label: { zh: '已公开预印本', en: 'Public Preprint' } },
     ],
-    tags: ['Event Graph Mining', 'Autonomous Endoscopy', 'Surgical Vision'],
+    tags: ['Event Graph Mining', 'Surgical Vision', 'Autonomous Endoscopy'],
     linkUrl: 'https://arxiv.org/abs/2602.20500',
-    linkLabel: { zh: '查看 arXiv 预印本', en: 'View arXiv' },
+    linkLabel: { zh: '阅读 arXiv 原文', en: 'Read on arXiv' },
     bibtex: `@article{zhou2026strategy,
   title   = {Strategy-Supervised Autonomous Laparoscopic Camera Control via Event-Driven Graph Mining},
   author  = {Zhou, Keyu and Xu, Peng and Wu, Yahao and Chen, J. and Li, G. and Li, Shunlei},
@@ -241,126 +224,200 @@ export const PUBLICATIONS: PublicationItem[] = [
   },
 ];
 
-export const EXPERIENCES: ExperienceItem[] = [
+export const TIMELINE: TimelineItem[] = [
   {
     period: '2026.04',
-    role: {
-      zh: 'MARSS 2026 医疗 AI、机器人与 XR 国际暑期学校 & 黑客松',
-      en: 'MARSS 2026 Summer School & Hackathon on AI, Robotics & XR in Medicine',
+    category: { zh: '国际暑校 & 黑客松', en: 'International Summer School' },
+    title: {
+      zh: 'MARSS 2026 医疗 AI、机器人与 XR 国际暑校（深圳 & 香港）',
+      en: 'MARSS 2026 Summer School on AI, Robotics & XR in Medicine',
     },
     org: {
       zh: '中国科学院香港创新研究院 CAIR × 慕尼黑工业大学 (TUM)',
       en: 'CAIR (Chinese Academy of Sciences, HK) × Technical University of Munich (TUM)',
     },
-    location: { zh: '深圳 & 香港', en: 'Shenzhen & Hong Kong' },
-    highlight: { zh: 'OUTSTANDING ACHIEVEMENT', en: 'OUTSTANDING ACHIEVEMENT' },
+    badge: { zh: 'OUTSTANDING ACHIEVEMENT', en: 'OUTSTANDING ACHIEVEMENT' },
     summary: {
-      zh: '参与设计 Intelligent Conversational Agent for Medical User Interfaces，搭建 STT–LLM–TTS 语音交互管线，使用 Unity 构建医疗人机界面并与 Python 后端实时跨机通信，实现双机 VLM 超声图像智能分析与多轮对话。',
-      en: 'Co-designed an Intelligent Conversational Agent for Medical User Interfaces: built an end-to-end STT–LLM–TTS pipeline bridging a Unity medical UI with a Python backend for dual-machine VLM ultrasound image analysis and dialogue.',
+      zh: '在黑客松中参与设计 Intelligent Conversational Agent for Medical User Interfaces：构建 STT–LLM–TTS 语音交互管线，用 Unity 搭建医疗交互界面并打通 Unity 与 Python 跨机通信，实现双机 VLM 超声图像实时对话与智能分析。',
+      en: 'Co-built an Intelligent Conversational Agent for Medical User Interfaces: end-to-end STT–LLM–TTS pipeline bridging a Unity medical UI with a Python backend for real-time dual-machine VLM ultrasound analysis and dialogue.',
     },
-    tags: ['Unity ↔ Python IPC', 'STT–LLM–TTS', 'VLM Ultrasound', 'Medical XR'],
+    tags: ['Unity ↔ Python', 'STT-LLM-TTS', 'VLM Ultrasound', 'Medical XR'],
     accent: 'emerald',
   },
   {
-    period: '2025 – 2026',
-    role: {
-      zh: '校企合作研发：机器人辅助肝切除手术关键技术开发',
-      en: 'Industry R&D: Autonomous Visual Perception & Planning for Robot-Assisted Hepatectomy',
-    },
-    org: {
-      zh: '上海微创医疗机器人（集团）股份有限公司（联合课题 · 周期一年）',
-      en: 'Shanghai MicroPort MedBot (Group) Co., Ltd. (1-Year Joint Project)',
-    },
-    location: { zh: '杭州 / 上海', en: 'Hangzhou / Shanghai' },
-    summary: {
-      zh: '参与《基于自主视觉感知与规划的机器人辅助肝切除手术关键技术开发》，围绕微创肝切除手术场景开展术中视觉感知与自主运动规划算法研发与系统联调。',
-      en: 'Developing autonomous surgical scene perception and trajectory planning algorithms for laparoscopic robot-assisted liver resection in a one-year collaboration with MicroPort MedBot.',
-    },
-    tags: ['MicroPort MedBot', 'Surgical Perception', 'Autonomous Planning'],
-    accent: 'cyan',
-  },
-  {
     period: '2026',
-    role: {
-      zh: '浙江省研究生科研创新基金项目（省级立项）',
-      en: 'Provincial Graduate Scientific Research Innovation Fund (Funded Project)',
+    category: { zh: '省级科研立项', en: 'Provincial Research Grant' },
+    title: {
+      zh: '浙江省研究生科研创新基金项目',
+      en: 'Provincial Graduate Scientific Research Innovation Fund',
     },
     org: {
       zh: '面向双机协同手术辅助机器人多视角故障检测与自愈决策研究',
       en: 'Multi-View Fault Detection & Self-Healing Decision-Making for Dual-Arm Surgical Robots',
     },
-    location: { zh: '杭州电子科技大学', en: 'Hangzhou Dianzi University' },
-    highlight: { zh: '省级立项', en: 'Provincial Grant' },
+    badge: { zh: '省级立项', en: 'Funded Project' },
     summary: {
-      zh: '聚焦手术室多视角遮挡与复合异常工况，设计跨视角视觉故障诊断、大模型组合自愈策略与安全技能校验闭环架构。',
-      en: 'Designing multi-view occlusion-resilient fault detection, compositional LLM recovery planning, and pre-execution safety validation for dual-arm surgical assistance.',
+      zh: '围绕手术室内多视角遮挡与复合异常工况，设计跨视角视觉故障诊断、大模型组合自愈策略与执行前安全验证闭环。',
+      en: 'Developing occlusion-resilient multi-view failure detection, compositional LLM recovery planning, and pre-execution safety validation.',
     },
-    tags: ['Multi-View Fault Diagnosis', 'Self-Healing Policy', 'Safety Verification'],
-    accent: 'rose',
+    tags: ['Multi-View Diagnosis', 'Self-Healing Policy', 'Safety Gate'],
+    accent: 'pink',
   },
   {
     period: '2025 – 2026',
-    role: {
-      zh: '跨校科研协作：手术护士与内窥镜多智能体协同机器人平台',
-      en: 'Joint Lab Platform: Multi-Agent Surgical Scrub-Nurse & Endoscope Control',
+    category: { zh: '头部企业联合研发', en: 'Industry Collaboration' },
+    title: {
+      zh: '机器人辅助肝切除手术自主视觉感知与规划关键技术开发',
+      en: 'Autonomous Visual Perception & Planning for Robot-Assisted Hepatectomy',
     },
     org: {
-      zh: '与浙江大学机器人团队合作课题',
-      en: 'In Collaboration with Zhejiang University Robotics Team',
+      zh: '与上海微创医疗机器人（集团）股份有限公司联合研发（周期一年）',
+      en: 'Joint 1-Year R&D with Shanghai MicroPort MedBot (Group) Co., Ltd.',
     },
-    location: { zh: '杭州', en: 'Hangzhou' },
     summary: {
-      zh: '负责手术护士机器人的上位机控制架构设计与内窥镜机器人的术中目标识别与视觉跟踪模块，打通双机异步协同与实时状态同步。',
-      en: 'Led the host-computer control architecture for the surgical scrub-nurse arm and real-time surgical instrument detection & tracking for the autonomous endoscope manipulator.',
+      zh: '深入真实临床微创肝切除场景，推进术中视觉感知、关键解剖/器械理解与机器人自主运动规划算法研发及系统集成验证。',
+      en: 'Developing surgical visual perception and autonomous trajectory planning modules tailored for clinical robot-assisted liver resection.',
+    },
+    tags: ['MicroPort MedBot', 'Surgical Perception', 'Motion Planning'],
+    accent: 'cyan',
+  },
+  {
+    period: '2025 – 2026',
+    category: { zh: '跨校科研协作', en: 'Inter-University Joint Lab' },
+    title: {
+      zh: '面向手术护士与内窥镜控制的多智能体机器人协同平台',
+      en: 'Multi-Agent Robotic Platform for Surgical Scrub Nurse & Endoscope Control',
+    },
+    org: {
+      zh: '与浙江大学机器人团队联合课题',
+      en: 'Joint Project with Zhejiang University Robotics Team',
+    },
+    summary: {
+      zh: '核心负责手术护士机器人的上位机软件与控制架构，以及内窥镜机器人的术中目标识别与视觉跟踪子系统，打通双机高效协同。',
+      en: 'Led host-computer control architecture for the surgical scrub-nurse arm and real-time instrument detection & visual tracking for the endoscope arm.',
     },
     tags: ['Multi-Agent Robotics', 'Host Control Software', 'Endoscope Tracking'],
-    accent: 'cyan',
+    accent: 'violet',
   },
 ];
 
-export const SYSTEM_PROJECTS: SystemProject[] = [
+export const LAB_PREVIEWS: LabPreview[] = [
+  {
+    id: 'kitchen',
+    label: { zh: '厨房 VLA', en: 'Kitchen VLA' },
+    caption: {
+      zh: '7-DOF 机械臂斜角抓取 + 零拷贝腕部双目视角 + LeRobot v2.1 导出',
+      en: '7-DOF tilted grasping + GPU Wrist Cam PiP + LeRobot v2.1 export',
+    },
+    image: './previews/preview.png',
+  },
+  {
+    id: 'bimanual',
+    label: { zh: '双臂协同', en: 'Bimanual' },
+    caption: {
+      zh: 'MediaPipe 左右手同步独立映射至双 6-DOF 协作机械臂',
+      en: 'Independent left/right hand tracking mapped to dual 6-DOF arms',
+    },
+    image: './previews/bimanual.png',
+  },
+  {
+    id: 'dexterous',
+    label: { zh: '16-DOF 灵巧手', en: '16-DOF Hand' },
+    caption: {
+      zh: '五指关节级运动学重定向与实时力闭合灵巧抓取',
+      en: 'Per-finger joint kinematic retargeting for 16-DOF dexterous grasping',
+    },
+    image: './previews/dexterous.png',
+  },
+  {
+    id: 'factory',
+    label: { zh: '工厂分拣', en: 'Factory VLA' },
+    caption: {
+      zh: '产线分拣仿真场景 + WebSocket 实时桥接 MuJoCo / ROS 2',
+      en: 'Industrial pick-and-sort scene + live WebSocket MuJoCo/ROS 2 bridge',
+    },
+    image: './previews/factory.png',
+  },
+  {
+    id: 'piano',
+    label: { zh: '3D 空中钢琴', en: '3D Air-Piano' },
+    caption: {
+      zh: '基于 Web Audio API 的实时 3D 手势空间弹奏互动体验',
+      en: 'Real-time 3D spatial hand-gesture piano synthesis via Web Audio API',
+    },
+    image: './previews/piano.png',
+  },
+];
+
+export const PROJECTS: ProjectCard[] = [
   {
     name: { zh: '低空飞行小目标检测与追踪系统', en: 'Low-Altitude Small-Target Detection & Tracking' },
-    metric: { zh: '检测 88% · 追踪 90%', en: '88% Det · 90% Track' },
+    highlight: { zh: '检测精度 88% · 追踪准确率 90%', en: '88% Detection · 90% Tracking' },
     summary: {
-      zh: '独立设计的复杂背景低空微弱目标检测与跨帧持续追踪管线，兼顾小目标特征增强与实时推理。',
-      en: 'Independently built small-object detection and multi-frame tracking pipeline for cluttered low-altitude scenes.',
+      zh: '独立设计面向复杂低空背景的微弱小目标检测与跨帧持续追踪系统，兼顾特征增强与实时性。',
+      en: 'Independently engineered small-object detection and multi-frame tracking for cluttered low-altitude scenes.',
     },
-    tags: ['Small-Target CV', 'Real-Time Tracking'],
+    tags: ['Small-Target Detection', 'Visual Tracking'],
   },
   {
-    name: { zh: 'surgical-teleop · 手术遥操作套件', en: 'surgical-teleop · Surgical Toolkit' },
-    metric: { zh: 'Open Source', en: 'Open Source' },
+    name: { zh: '七类人脸表情实时识别系统', en: '7-Class Facial Expression Recognition' },
+    highlight: { zh: '识别准确率 ~85%', en: '~85% Accuracy' },
     summary: {
-      zh: '面向医疗机械臂遥操作与视觉反馈联调的开源工程代码库。',
-      en: 'Open-source surgical manipulator teleoperation and visual feedback integration codebase.',
-    },
-    tags: ['Teleoperation', 'Surgical Robotics'],
-    url: 'https://github.com/wu-make/surgical-teleop',
-  },
-  {
-    name: { zh: 'episode-diff · 轨迹数据对比工具', en: 'episode-diff · Robot Episode Inspector' },
-    metric: { zh: 'Open Source', en: 'Open Source' },
-    summary: {
-      zh: '用于具身智能遥操作轨迹与策略回放差异诊断的轻量工程工具。',
-      en: 'Lightweight trajectory diffing and diagnostics utility for embodied-AI demonstration episodes.',
-    },
-    tags: ['VLA Tooling', 'Trajectory Diff'],
-    url: 'https://github.com/wu-make/episode-diff',
-  },
-  {
-    name: { zh: '七类人脸微表情实时识别系统', en: '7-Class Facial Expression Recognition' },
-    metric: { zh: '准确率 ~85%', en: '~85% Accuracy' },
-    summary: {
-      zh: '独立完成高兴、悲伤、惊讶、恐惧、愤怒、厌恶与自然七类表情的端到端训练与实时部署。',
-      en: 'End-to-end 7-class facial affect recognition model and real-time inference app.',
+      zh: '独立完成高兴、悲伤、惊讶、恐惧、愤怒、厌恶、自然 7 类表情的端到端模型训练与实时推理应用。',
+      en: 'End-to-end 7-class affect classifier with real-time webcam inference.',
     },
     tags: ['Deep Learning', 'Computer Vision'],
     url: 'https://github.com/wu-make/face_recognition',
   },
+  {
+    name: { zh: 'surgical-teleop · 手术遥操作工程套件', en: 'surgical-teleop · Surgical Teleop Suite' },
+    highlight: { zh: 'GitHub 开源', en: 'Open Source' },
+    summary: {
+      zh: '面向医疗机械臂遥操作与术中视觉反馈联调的开源工程代码库。',
+      en: 'Open-source surgical manipulator teleoperation and visual feedback toolkit.',
+    },
+    tags: ['Surgical Robotics', 'Teleoperation'],
+    url: 'https://github.com/wu-make/surgical-teleop',
+  },
+  {
+    name: { zh: 'episode-diff & 校园步道路径规划', en: 'episode-diff & Path Planning Systems' },
+    highlight: { zh: '工具开源 + 团队工程', en: 'VLA Tooling + Routing' },
+    summary: {
+      zh: '涵盖具身智能轨迹回放诊断工具 episode-diff 及团队协作开发的校园步道乐跑路径规划系统。',
+      en: 'Includes the open-source VLA trajectory diff tool episode-diff and a collaborative campus route planner.',
+    },
+    tags: ['VLA Tooling', 'Path Planning'],
+    url: 'https://github.com/wu-make/episode-diff',
+  },
 ];
 
 export const AWARDS: AwardItem[] = [
+  {
+    date: '2025.10',
+    tier: { zh: 'Best Poster Award', en: 'Best Poster Award' },
+    title: {
+      zh: 'IROS 2025 Workshop · 最佳海报奖',
+      en: 'IROS 2025 Workshop — Best Poster Award',
+    },
+    detail: {
+      zh: 'Embodied AI and Robotics for Future Scientific Discovery（杭州国际博览中心）',
+      en: 'Embodied AI and Robotics for Future Scientific Discovery (Hangzhou)',
+    },
+    accent: 'gold',
+  },
+  {
+    date: '2026.04',
+    tier: { zh: 'Outstanding', en: 'Outstanding' },
+    title: {
+      zh: 'MARSS 2026 医疗 AI、机器人与 XR 国际暑校黑客松 · Outstanding Achievement',
+      en: 'MARSS 2026 Hackathon — Outstanding Achievement',
+    },
+    detail: {
+      zh: '中科院香港创新院 CAIR × 慕尼黑工业大学 TUM（深圳 / 香港）',
+      en: 'CAIR (Chinese Academy of Sciences, HK) × Technical University of Munich (TUM)',
+    },
+    accent: 'gold',
+  },
   {
     date: '2026.08',
     tier: { zh: '全国三等奖', en: 'National 3rd' },
@@ -368,37 +425,11 @@ export const AWARDS: AwardItem[] = [
       zh: '第二十一届中国研究生电子设计竞赛 · 全国总决赛团队三等奖',
       en: '21st China Graduate Electronics Design Competition — National Finals 3rd Prize',
     },
-    org: {
+    detail: {
       zh: '作品：双机手术辅助机器人多视角故障检测与自愈系统',
-      en: 'Project: Multi-View Fault Detection & Self-Healing System for Dual-Arm Surgical Robots',
+      en: 'Dual-Arm Surgical Assistance Robot Multi-View Fault Detection & Self-Healing',
     },
     accent: 'cyan',
-  },
-  {
-    date: '2026.04',
-    tier: { zh: 'Outstanding', en: 'Outstanding' },
-    title: {
-      zh: 'MARSS 2026 医疗 AI、机器人与 XR 国际暑校黑客松 · Outstanding Achievement',
-      en: 'MARSS 2026 Hackathon — Outstanding Achievement (AI, Robotics & XR in Medicine)',
-    },
-    org: {
-      zh: '中科院香港创新院 CAIR × 慕尼黑工业大学 TUM（深圳 / 香港）',
-      en: 'CAIR (Chinese Academy of Sciences, HK) × Technical University of Munich (TUM)',
-    },
-    accent: 'emerald',
-  },
-  {
-    date: '2025.10',
-    tier: { zh: 'Best Poster', en: 'Best Poster' },
-    title: {
-      zh: 'IROS 2025 Workshop · Best Poster Award',
-      en: 'IROS 2025 Workshop — Best Poster Award',
-    },
-    org: {
-      zh: 'Embodied AI and Robotics for Future Scientific Discovery（杭州）',
-      en: 'Embodied AI and Robotics for Future Scientific Discovery (Hangzhou)',
-    },
-    accent: 'rose',
   },
   {
     date: '2024.08',
@@ -407,7 +438,7 @@ export const AWARDS: AwardItem[] = [
       zh: '第十八届 CIMC “西门子杯”中国智能制造挑战赛 · 华东四赛区一等奖',
       en: '18th CIMC "Siemens Cup" China Intelligent Manufacturing Challenge — East China 1st Prize',
     },
-    org: {
+    detail: {
       zh: '智能制造工程设计与应用类：离散行业运动控制方向',
       en: 'Discrete Industry Motion Control Track',
     },
@@ -418,80 +449,88 @@ export const AWARDS: AwardItem[] = [
     tier: { zh: '省级一等奖', en: 'Provincial 1st' },
     title: {
       zh: '江西省大学生科技创新竞赛 · 数学建模赛项本科组一等奖',
-      en: 'Jiangxi Provincial College Student Sci-Tech Innovation Competition — 1st Prize (Math Modeling)',
+      en: 'Jiangxi College Student Sci-Tech Innovation Competition — 1st Prize (Math Modeling)',
     },
-    org: {
+    detail: {
       zh: '江西省教育厅主办',
       en: 'Jiangxi Provincial Department of Education',
     },
-    accent: 'emerald',
+    accent: 'violet',
   },
   {
     date: '2023',
     tier: { zh: '赛区一等奖', en: '1st Prize' },
     title: {
       zh: '第十四届全国大学生数学竞赛（非数学类）· 江西赛区一等奖',
-      en: '14th Chinese Mathematics Competitions (CMC, Non-Math) — 1st Prize (Jiangxi)',
+      en: '14th Chinese Mathematics Competitions (CMC) — 1st Prize (Jiangxi)',
     },
-    org: {
+    detail: {
       zh: '中国数学会主办',
       en: 'Chinese Mathematical Society',
     },
-    accent: 'cyan',
+    accent: 'violet',
   },
 ];
 
-export const UI_COPY = {
+export const COPY = {
   nav: {
-    lab: { zh: '3D 实验室', en: 'Live Lab' },
-    research: { zh: '科研论文', en: 'Research' },
-    experience: { zh: '项目经历', en: 'Experience' },
-    awards: { zh: '竞赛荣誉', en: 'Awards' },
+    vision: { zh: '研究脉络', en: 'Vision' },
+    publications: { zh: '科研论文', en: 'Papers' },
+    timeline: { zh: '项目经历', en: 'Journey' },
+    lab: { zh: '3D 实验室', en: '3D Lab' },
+    awards: { zh: '荣誉奖项', en: 'Awards' },
+  },
+  fx: {
+    on: { zh: '✦ 星尘特效 开', en: '✦ FX ON' },
+    off: { zh: '✦ 星尘特效 关', en: '✦ FX OFF' },
   },
   hero: {
-    status: { zh: '在线 · 杭州电子科技大学', en: 'ONLINE · HANGZHOU DIANZI UNIV.' },
-    launchLab: { zh: '启动 WebHand-Teleop 3D 实验室', en: 'Launch WebHand-Teleop 3D Lab' },
-    copyEmail: { zh: '复制邮箱', en: 'Copy Email' },
+    ctaExplore: { zh: '浏览研究与成果', en: 'Explore Research' },
+    ctaLab: { zh: '打开 3D 机械臂实验室', en: 'Launch 3D Robot Lab' },
+    ctaEmail: { zh: '复制邮箱', en: 'Copy Email' },
     copiedEmail: { zh: '已复制邮箱', en: 'Email Copied' },
-    stageTitle: { zh: '实时双臂手术运动学仿真', en: 'LIVE DUAL-ARM KINEMATICS' },
-    dragHint: { zh: '拖拽旋转视角', en: 'Drag to orbit' },
+    clickTip: { zh: '✨ 点击页面任意处触发赛博星尘特效 · 拖拽右侧 3D 机械臂可旋转', en: '✨ Click anywhere for starlight burst · Drag the 3D hologram to orbit' },
     modes: {
       rcm: { zh: 'RCM 视野跟踪', en: 'RCM Track' },
-      dual: { zh: '双臂协同传递', en: 'Dual Handover' },
-      heal: { zh: '故障自愈接管', en: 'Self-Healing' },
+      dual: { zh: '双臂协同', en: 'Dual-Arm' },
+      heal: { zh: '故障自愈', en: 'Self-Healing' },
     },
   },
   sections: {
-    labKicker: { zh: 'INTERACTIVE OPEN-SOURCE LAB', en: 'INTERACTIVE OPEN-SOURCE LAB' },
-    labTitle: { zh: '开源 3D 交互实验室与工程作品', en: 'Interactive 3D Robotics Lab & Systems' },
-    labSub: {
-      zh: '无需安装，打开浏览器即可使用摄像头手势实时遥操作 3D 机械臂并采集双目 VLA 训练数据。',
-      en: 'Zero-install browser studio for real-time hand-gesture 3D robot teleoperation and dual-camera VLA dataset capture.',
+    visionTitle: { zh: '研究主线：从“看得准”到“控得稳、用得上”', en: 'Research Logic: Perceive → Recover → Ship' },
+    visionSub: {
+      zh: '我的工作不是零散堆砌，而是围绕“自主手术与具身操作机器人”构建的完整闭环。',
+      en: 'Every paper, industry project, and open-source tool connects into one coherent autonomous robotics loop.',
     },
-    launchNow: { zh: '立即在线体验', en: 'Open Live Demo' },
-    sourceCode: { zh: 'GitHub 源码', en: 'Source Code' },
-    otherSystems: { zh: '其他代表性工程与开源仓库', en: 'Selected Engineering Systems & Repositories' },
-
-    researchKicker: { zh: 'SELECTED PUBLICATIONS & PREPRINTS', en: 'SELECTED PUBLICATIONS & PREPRINTS' },
-    researchTitle: { zh: '科研成果与论文', en: 'Research & Publications' },
-    researchSub: {
-      zh: '聚焦腹腔镜自主视野导航与双臂手术机器人故障自愈，所有关键指标均经真实机械臂离体/活体实验验证。',
-      en: 'Focused on autonomous laparoscopic navigation and dual-arm surgical self-healing, validated on real robotic manipulators.',
+    pubTitle: { zh: '科研论文与核心成果', en: 'Selected Publications & Research' },
+    pubSub: {
+      zh: '所有核心算法均在真实机械臂离体/活体实验中完成量化验证。',
+      en: 'Algorithms validated quantitatively on real surgical manipulators across ex-vivo and in-vivo settings.',
+    },
+    timelineTitle: { zh: '科研课题与实践历程', en: 'Research & Engineering Journey' },
+    timelineSub: {
+      zh: '横跨国际顶尖暑校、医疗机器人上市企业、省级基金与跨校联合实验室。',
+      en: 'Spanning international summer schools, leading surgical robotics industry R&D, provincial grants, and joint labs.',
+    },
+    labTitle: { zh: '开源 3D 交互实验室与工程作品', en: 'Interactive 3D Lab & Engineering Systems' },
+    labSub: {
+      zh: '零安装打开浏览器即可手势隔空操控 3D 机械臂并采集双目 VLA 训练数据。',
+      en: 'Zero-install browser studio for real-time hand-gesture 3D robot teleop and dual-camera VLA capture.',
+    },
+    labDemoBtn: { zh: '立即在线体验', en: 'Open Live Lab' },
+    labCodeBtn: { zh: '查看 GitHub 源码', en: 'GitHub Repo' },
+    otherProjects: { zh: '其他独立与合作系统', en: 'Selected Engineering Systems' },
+    awardsTitle: { zh: '代表性荣誉与竞赛奖项', en: 'Selected Honors & Awards' },
+    awardsSub: {
+      zh: '仅列出最具代表性的国际学术奖项、国家级与省级核心荣誉。',
+      en: 'Curated international academic honors, national finals, and provincial first prizes.',
     },
     copyBibtex: { zh: '复制 BibTeX', en: 'Copy BibTeX' },
     copiedBibtex: { zh: '已复制 BibTeX', en: 'BibTeX Copied' },
-
-    expKicker: { zh: 'RESEARCH & INDUSTRY TIMELINE', en: 'RESEARCH & INDUSTRY TIMELINE' },
-    expTitle: { zh: '科研课题与实践经历', en: 'Research & Industry Experience' },
-
-    awardsKicker: { zh: 'SELECTED HONORS', en: 'SELECTED HONORS' },
-    awardsTitle: { zh: '代表性奖项与荣誉', en: 'Selected Honors & Awards' },
-  },
-  footer: {
-    builtNote: {
-      zh: '纯前端静态部署于 GitHub Pages · Three.js 实时渲染',
-      en: 'Static deployment on GitHub Pages · Real-time Three.js kinematics',
+    contactTitle: { zh: '期待交流与合作', en: 'Open to Research & Collaboration' },
+    contactSub: {
+      zh: '欢迎就自主手术机器人、具身智能 VLA、科研合作或开源项目随时联系。',
+      en: 'Happy to connect on surgical robotics, embodied VLA systems, research collaborations, or open-source work.',
     },
-    hangzhouTime: { zh: '杭州时间', en: 'HANGZHOU' },
   },
 };
