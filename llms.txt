@@ -1,0 +1,28 @@
+# Yahao Wu (吴亚豪) — Graduate Researcher
+
+> M.S. Student in Automation, Hangzhou Dianzi University (HDU), Hangzhou, China.
+> Research focus: Embodied AI, Autonomous Surgical Robotics, Vision-Language-Action (VLA) Systems, and Multi-View Fault Self-Healing.
+
+## Identity & Links
+- Homepage: https://wu-make.github.io/
+- Live 3D Robotics Lab (WebHand-Teleop): https://wu-make.github.io/webhand-teleop/
+- GitHub: https://github.com/wu-make
+- Email: w476667635@163.com
+- Advisor: Prof. Shunlei Li (School of Automation, Hangzhou Dianzi University)
+
+## Selected Research & Publications
+1. **VLM-Based Autonomous Laparoscopic Navigation** — *Yahao Wu*, Keyu Zhou, Shunlei Li. Accepted/Presented at YAC 2026. Strategy-grounded hierarchical laparoscopic camera control coupling offline event-graph strategy mining with online VLM 6-DoF discrete control and IBVS-RCM execution (-35.26% FoV centering error, -62.33% image shaking vs. manual control).
+2. **CoHeal: Compositional Self-Healing for Dual-Arm Surgical Assistance Robots** — Manuscript under review (2026). Multi-view multimodal failure detection and verified recovery memory for dual-arm surgical assistance (81.6% ex-vivo RSR, 71.4% unseen fault compositions, 100% first-pass skill validation, 78.9% in-vivo porcine cholecystectomy transfer RSR).
+3. **Strategy-Supervised Autonomous Laparoscopic Camera Control via Event-Driven Graph Mining** — Keyu Zhou, Peng Xu, *Yahao Wu*, J. Chen, G. Li, Shunlei Li. arXiv:2602.20500 (2026).
+
+## Interactive Open-Source Lab
+- **WebHand-Teleop** (https://wu-make.github.io/webhand-teleop/): Zero-install browser 3D hand-gesture robot teleoperation and dual-camera LeRobot v2.1 / NPZ / RLDS VLA dataset collection studio supporting 5/6/7-DOF arms, 16-DOF dexterous hands, and bimanual manipulation.
+
+## Experience & Honors
+- MARSS 2026 Summer School on AI, Robotics & XR in Medicine (CAIR CAS HK & TUM) — Hackathon Outstanding Achievement (Unity + Python dual-machine VLM ultrasound conversational agent).
+- Shanghai MicroPort MedBot Industry Collaboration — Autonomous visual perception & planning for robot-assisted hepatectomy.
+- 2026 Provincial Graduate Scientific Research Innovation Fund — Multi-view fault detection and self-healing decision-making for dual-arm surgical robots.
+- Zhejiang University Robotics Team Collaboration — Multi-agent surgical scrub-nurse & endoscope collaborative robotics platform.
+- IROS 2025 Workshop (*Embodied AI and Robotics for Future Scientific Discovery*) — Best Poster Award.
+- 21st China Graduate Electronics Design Competition (2026) — National Finals 3rd Prize.
+- 18th CIMC "Siemens Cup" China Intelligent Manufacturing Challenge (2024) — National Preliminary 1st Prize.
