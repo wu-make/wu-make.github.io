@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
-  "author": "Yahao Wu <w476667635@163.com>",
+  "author": "Yahao Wu <yahao_wu@outlook.com>",
   "license": "MIT",
   "dependencies": {
     "three": "^0.187.0"

@@ -5,21 +5,24 @@
 
 ## Identity & Links
 - Homepage: https://wu-make.github.io/
-- Live 3D Robotics Lab (WebHand-Teleop): https://wu-make.github.io/webhand-teleop/
 - GitHub: https://github.com/wu-make
-- Email: w476667635@163.com
+- Email: yahao_wu@outlook.com
 - Advisor: Prof. Shunlei Li (School of Automation, Hangzhou Dianzi University)
 
+## Live Interactive 3D Labs & Open-Source Tech Apps
+1. **WebHand-Teleop** (https://wu-make.github.io/webhand-teleop/ | https://github.com/wu-make/webhand-teleop): Zero-install browser 3D hand-gesture robot teleoperation and dual-camera LeRobot v2.1 / NPZ / RLDS VLA dataset collection studio supporting 5/6/7-DOF arms, 16-DOF dexterous hands, and bimanual manipulation.
+2. **MIRA · Unitree G1 Dual-Arm Surgical Simulator** (https://wu-make.github.io/surgical-teleop/ | https://github.com/wu-make/surgical-teleop): Browser-based Unitree G1 dual-arm surgical simulation (tissue retraction & resection) with frame-synchronized surgical video, dual-arm pose, and gripper opening capture for surgical VLA fine-tuning.
+3. **OptiViz-Lab** (https://wu-make.github.io/optiviz-lab/ | https://github.com/wu-make/optiviz-lab): 60 FPS WebGL 3D visualizer for 13 families of metaheuristic optimization, swarm intelligence, and pathfinding algorithms (PSO, ACO, GA, SA, AFSA, ABC, WOA, GWO, LiDAR rovers) with 1-click runnable Python (NumPy) and MATLAB code export.
+4. **RoboRun Diff (`episode-diff`)** (https://wu-make.github.io/episode-diff/ | https://github.com/wu-make/episode-diff): Client-side robot trajectory and video comparison tool supporting LeRobot v3, MIRA, and CSV/TSV with Word/HTML/CSV diagnostic reports.
+5. **FolioCrate** (https://wu-make.github.io/folio-crate/ | https://github.com/wu-make/folio-crate): Local 16-in-1 academic manuscript submission toolbox (effective PPI preflight, TIFF figure panels, PDF merging, BibTeX cleanup).
+
 ## Selected Research & Publications
-1. **VLM-Based Autonomous Laparoscopic Navigation** — *Yahao Wu*, Keyu Zhou, Shunlei Li. Accepted/Presented at YAC 2026. Strategy-grounded hierarchical laparoscopic camera control coupling offline event-graph strategy mining with online VLM 6-DoF discrete control and IBVS-RCM execution (-35.26% FoV centering error, -62.33% image shaking vs. manual control).
+1. **VLM-Based Autonomous Laparoscopic Navigation** — *Yahao Wu*, Keyu Zhou, Shunlei Li. YAC 2026. Strategy-grounded hierarchical laparoscopic camera control coupling offline event-graph strategy mining with online VLM 6-DoF control and IBVS-RCM execution (-35.26% FoV centering error, -62.33% image shaking vs. manual control).
 2. **CoHeal: Compositional Self-Healing for Dual-Arm Surgical Assistance Robots** — Manuscript under review (2026). Multi-view multimodal failure detection and verified recovery memory for dual-arm surgical assistance (81.6% ex-vivo RSR, 71.4% unseen fault compositions, 100% first-pass skill validation, 78.9% in-vivo porcine cholecystectomy transfer RSR).
 3. **Strategy-Supervised Autonomous Laparoscopic Camera Control via Event-Driven Graph Mining** — Keyu Zhou, Peng Xu, *Yahao Wu*, J. Chen, G. Li, Shunlei Li. arXiv:2602.20500 (2026).
 
-## Interactive Open-Source Lab
-- **WebHand-Teleop** (https://wu-make.github.io/webhand-teleop/): Zero-install browser 3D hand-gesture robot teleoperation and dual-camera LeRobot v2.1 / NPZ / RLDS VLA dataset collection studio supporting 5/6/7-DOF arms, 16-DOF dexterous hands, and bimanual manipulation.
-
 ## Experience & Honors
-- MARSS 2026 Summer School on AI, Robotics & XR in Medicine (CAIR CAS HK & TUM) — Hackathon Outstanding Achievement (Unity + Python dual-machine VLM ultrasound conversational agent).
+- MARSS 2026 Summer School on AI, Robotics & XR in Medicine (CAIR CAS HK & TUM) — Hackathon Outstanding Achievement.
 - Shanghai MicroPort MedBot Industry Collaboration — Autonomous visual perception & planning for robot-assisted hepatectomy.
 - 2026 Provincial Graduate Scientific Research Innovation Fund — Multi-view fault detection and self-healing decision-making for dual-arm surgical robots.
 - Zhejiang University Robotics Team Collaboration — Multi-agent surgical scrub-nurse & endoscope collaborative robotics platform.

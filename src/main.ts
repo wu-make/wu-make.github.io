@@ -2,7 +2,7 @@ import './styles.css';
 import {
   AWARDS,
   COPY,
-  LAB_PREVIEWS,
+  FLAGSHIP_LABS,
   PROFILE,
   PROJECTS,
   PUBLICATIONS,
@@ -25,7 +25,6 @@ function detectLang(): Lang {
 
 let lang: Lang = detectLang();
 let fxEnabled = true;
-let activePreview = 0;
 let activeMode: HologramMode = 'rcm';
 let starfield: CyberStarfieldEngine | null = null;
 let hologram: CyberHologramStage | null = null;
@@ -301,42 +300,62 @@ function renderTimeline(): void {
 function renderLab(): void {
   byId('lab-title').textContent = t(COPY.sections.labTitle);
   byId('lab-sub').textContent = t(COPY.sections.labSub);
-  byId('lab-demo-btn').textContent = `${t(COPY.sections.labDemoBtn)} ↗`;
-  byId('lab-code-btn').textContent = `${t(COPY.sections.labCodeBtn)} ↗`;
   byId('other-projects-title').textContent = t(COPY.sections.otherProjects);
 
-  byId('lab-desc').textContent =
-    lang === 'zh'
-      ? '面向科研人员与机器人爱好者的零安装浏览器 3D 手势遥操作与具身数据采集平台，打开网页即可直接上手。'
-      : 'A zero-install browser studio for real-time hand-gesture 3D robot teleoperation and dual-camera VLA dataset recording.';
+  byId('flagship-grid').innerHTML = FLAGSHIP_LABS.map((lab) => {
+    const badgeClass =
+      lab.accent === 'violet' ? 'chip-violet' : lab.accent === 'pink' ? 'chip-pink' : 'chip-cyan';
 
-  const points =
-    lang === 'zh'
-      ? [
-          '支持 5/6/7-DOF 机械臂切换、16-DOF 五指灵巧手与左右手双臂协同',
-          '内置厨房 / 办公 / 工厂 VLA、抓娃娃、3D 空中钢琴等 9 大交互场景',
-          '零拷贝腕部双目视角，支持 LeRobot v2.1 / NPZ / RLDS 数据导出与 MuJoCo / ROS 2 桥接',
-        ]
-      : [
-          'Selectable 5/6/7-DOF arms, 16-DOF dexterous hand & independent bimanual control',
-          '9 interactive environments including Kitchen/Office/Factory VLA & 3D Air-Piano',
-          'Dual-camera LeRobot v2.1 / NPZ / RLDS export plus WebSocket MuJoCo/ROS 2 bridge',
-        ];
-
-  byId('lab-highlights').innerHTML = points.map((pt) => `<li>${pt}</li>`).join('');
-
-  renderLabPreview();
+    return `
+    <article class="flagship-card glow-card" data-accent="${lab.accent}">
+      <a href="${lab.demoUrl}" target="_blank" rel="noopener noreferrer" class="flagship-media" aria-label="${t(lab.name)}">
+        <img src="${lab.image}" alt="${t(lab.name)}" class="flagship-img" loading="lazy" />
+        <span class="flagship-live">● LIVE</span>
+      </a>
+      <div class="flagship-body">
+        <div>
+          <span class="chip ${badgeClass}">${t(lab.badge)}</span>
+        </div>
+        <h3 class="flagship-title">${t(lab.name)}</h3>
+        <p class="flagship-sub">${t(lab.subtitle)}</p>
+        <p class="flagship-summary">${t(lab.summary)}</p>
+        <div class="tag-group">
+          ${lab.tags.map((tg) => `<span class="tag">${tg}</span>`).join('')}
+        </div>
+        <div class="flagship-actions">
+          <a href="${lab.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-neon">
+            ${t(COPY.sections.labDemoBtn)} ↗
+          </a>
+          <a href="${lab.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-glass">
+            ${t(COPY.sections.labCodeBtn)} ↗
+          </a>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
 
   byId('projects-grid').innerHTML = PROJECTS.map(
     (p) => `
     <article class="project-card glow-card">
       <div class="project-top">
         <span class="project-metric">${t(p.highlight)}</span>
-        ${
-          p.url
-            ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="project-link">GitHub ↗</a>`
-            : ''
-        }
+        <div class="project-links">
+          ${
+            p.demoUrl
+              ? `<a href="${p.demoUrl}" target="_blank" rel="noopener noreferrer" class="project-demo-link">${t(COPY.sections.labDemoBtn)} ↗</a>`
+              : ''
+          }
+          ${
+            p.repoUrl
+              ? `<a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="project-link">GitHub ↗</a>`
+              : ''
+          }
+          ${
+            p.extraRepoUrl && p.extraRepoLabel
+              ? `<a href="${p.extraRepoUrl}" target="_blank" rel="noopener noreferrer" class="project-link">${p.extraRepoLabel}</a>`
+              : ''
+          }
+        </div>
       </div>
       <h4 class="project-name">${t(p.name)}</h4>
       <p class="project-summary">${t(p.summary)}</p>
@@ -345,33 +364,6 @@ function renderLab(): void {
       </div>
     </article>`,
   ).join('');
-}
-
-function renderLabPreview(): void {
-  const item = LAB_PREVIEWS[activePreview] ?? LAB_PREVIEWS[0];
-  const img = byId<HTMLImageElement>('lab-preview-img');
-  img.src = item.image;
-  img.alt = `WebHand-Teleop — ${t(item.label)}`;
-  byId('lab-caption').textContent = t(item.caption);
-
-  const pills = byId('lab-scene-pills');
-  pills.innerHTML = LAB_PREVIEWS.map(
-    (p, idx) => `
-    <button
-      type="button"
-      role="tab"
-      aria-selected="${idx === activePreview}"
-      class="scene-pill ${idx === activePreview ? 'is-active' : ''}"
-      data-preview="${idx}"
-    >${t(p.label)}</button>`,
-  ).join('');
-
-  pills.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activePreview = Number(btn.dataset.preview ?? 0);
-      renderLabPreview();
-    });
-  });
 }
 
 function renderAwardsAndContact(): void {

@@ -40,11 +40,17 @@ export interface TimelineItem {
   accent: 'cyan' | 'violet' | 'pink' | 'emerald';
 }
 
-export interface LabPreview {
+export interface FlagshipLab {
   id: string;
-  label: BiText;
-  caption: BiText;
+  badge: BiText;
+  accent: 'cyan' | 'violet' | 'pink';
+  name: BiText;
+  subtitle: BiText;
+  summary: BiText;
   image: string;
+  demoUrl: string;
+  repoUrl: string;
+  tags: string[];
 }
 
 export interface ProjectCard {
@@ -52,7 +58,10 @@ export interface ProjectCard {
   highlight: BiText;
   summary: BiText;
   tags: string[];
-  url?: string;
+  demoUrl?: string;
+  repoUrl?: string;
+  extraRepoUrl?: string;
+  extraRepoLabel?: string;
 }
 
 export interface AwardItem {
@@ -66,7 +75,7 @@ export interface AwardItem {
 export const PROFILE = {
   nameZh: '吴亚豪',
   nameEn: 'Yahao Wu',
-  email: 'w476667635@163.com',
+  email: 'yahao_wu@outlook.com',
   githubUrl: 'https://github.com/wu-make',
   webhandUrl: 'https://wu-make.github.io/webhand-teleop/',
   webhandRepoUrl: 'https://github.com/wu-make/webhand-teleop',
@@ -140,10 +149,10 @@ export const RESEARCH_THREADS: ResearchThread[] = [
     title: { zh: '用得上 · 具身交互与开源生态', en: 'Ship · Medical AI Interfaces & Open-Source 3D' },
     subtitle: { zh: '从医疗语音超声对话代理到浏览器 3D VLA 工作台', en: 'Medical VLM Agents & Zero-Install 3D VLA Studio' },
     detail: {
-      zh: '把研究向外延伸为真实可交互系统：在 MARSS 黑客松落地 Unity+Python 双机超声 VLM 对话界面，并开源零安装浏览器手势遥操作与双目 VLA 数据采集平台。',
-      en: 'Translates research into interactive tools: a Unity + Python VLM ultrasound conversational agent at MARSS and the browser-native WebHand-Teleop 3D lab.',
+      zh: '把研究向外延伸为真实可交互系统：在 MARSS 黑客松落地 Unity+Python 双机超声 VLM 对话界面，并开源手势控机械臂、宇树 G1 双臂手术仿真与 3D 智能算法演示等一系列零安装在线实验室。',
+      en: 'Translates research into interactive tools: a Unity + Python VLM ultrasound agent at MARSS plus zero-install browser 3D labs for hand-gesture teleop, Unitree G1 surgical simulation, and optimization visualization.',
     },
-    proof: { zh: 'MARSS 2026 Outstanding · WebHand-Teleop 在线开源', en: 'MARSS 2026 Outstanding · Live WebHand-Teleop' },
+    proof: { zh: 'MARSS 2026 Outstanding · WebHand · MIRA G1 · OptiViz-Lab', en: 'MARSS 2026 Outstanding · WebHand · MIRA G1 · OptiViz-Lab' },
     accent: 'pink',
   },
 ];
@@ -301,93 +310,97 @@ export const TIMELINE: TimelineItem[] = [
   },
 ];
 
-export const LAB_PREVIEWS: LabPreview[] = [
+export const FLAGSHIP_LABS: FlagshipLab[] = [
   {
-    id: 'kitchen',
-    label: { zh: '厨房 VLA', en: 'Kitchen VLA' },
-    caption: {
-      zh: '7-DOF 机械臂斜角抓取 + 零拷贝腕部双目视角 + LeRobot v2.1 导出',
-      en: '7-DOF tilted grasping + GPU Wrist Cam PiP + LeRobot v2.1 export',
+    id: 'webhand-teleop',
+    badge: { zh: '手势遥操作 · VLA', en: 'Hand Teleop · VLA' },
+    accent: 'cyan',
+    name: { zh: 'WebHand-Teleop · 手势控 3D 机械臂', en: 'WebHand-Teleop · 3D Hand Teleop' },
+    subtitle: { zh: '5/6/7-DOF 机械臂 · 16-DOF 灵巧手 · 双臂协同', en: '5/6/7-DOF Arms · 16-DOF Hand · Bimanual' },
+    summary: {
+      zh: '零安装浏览器摄像头隔空手势遥操作与双目 VLA 数据采集平台。内置厨房/办公/产线/3D 空中钢琴等 9 大场景，支持 LeRobot v2.1 / NPZ / RLDS 导出及 MuJoCo / ROS 2 实时桥接。',
+      en: 'Zero-install browser hand-gesture teleoperation and dual-camera VLA studio with 9 scenes (Kitchen, Office, Factory, 3D Air-Piano), LeRobot v2.1 / NPZ / RLDS export, and MuJoCo/ROS 2 WebSocket bridge.',
     },
     image: './previews/preview.png',
+    demoUrl: 'https://wu-make.github.io/webhand-teleop/',
+    repoUrl: 'https://github.com/wu-make/webhand-teleop',
+    tags: ['Three.js', 'MediaPipe', 'LeRobot v2.1', 'WebSocket'],
   },
   {
-    id: 'bimanual',
-    label: { zh: '双臂协同', en: 'Bimanual' },
-    caption: {
-      zh: 'MediaPipe 左右手同步独立映射至双 6-DOF 协作机械臂',
-      en: 'Independent left/right hand tracking mapped to dual 6-DOF arms',
+    id: 'surgical-teleop',
+    badge: { zh: '手术机器人仿真', en: 'Surgical Robotics Sim' },
+    accent: 'violet',
+    name: { zh: 'MIRA · 宇树 G1 双臂手术仿真', en: 'MIRA · Unitree G1 Surgical Simulator' },
+    subtitle: { zh: '左钳提拉组织 · 右剪切离标本 · 逐帧 VLA 采集', en: 'Dual-Arm Retraction & Resection · VLA Capture' },
+    summary: {
+      zh: '在浏览器中直接体验宇树 G1 双臂协同手术仿真：左钳牵拉暴露组织、右剪精准离断标本，可写入任务指令并将手术视频与逐帧对齐的双臂位姿、器械开度保存至本地用于 VLA 微调。',
+      en: 'Browser-based Unitree G1 dual-arm surgical simulation featuring tissue retraction and resection, exporting frame-synchronized surgical video, dual-arm poses, and instrument openings for VLA fine-tuning.',
     },
-    image: './previews/bimanual.png',
+    image: './previews/surgical.png',
+    demoUrl: 'https://wu-make.github.io/surgical-teleop/',
+    repoUrl: 'https://github.com/wu-make/surgical-teleop',
+    tags: ['Unitree G1', 'Dual-Arm Surgery', 'WebGL', 'VLA Dataset'],
   },
   {
-    id: 'dexterous',
-    label: { zh: '16-DOF 灵巧手', en: '16-DOF Hand' },
-    caption: {
-      zh: '五指关节级运动学重定向与实时力闭合灵巧抓取',
-      en: 'Per-finger joint kinematic retargeting for 16-DOF dexterous grasping',
+    id: 'optiviz-lab',
+    badge: { zh: '3D 算法可视化', en: '3D Algorithm Lab' },
+    accent: 'pink',
+    name: { zh: 'OptiViz-Lab · 智能优化算法仿真台', en: 'OptiViz-Lab · 3D Optimization Workbench' },
+    subtitle: { zh: '13 类群智与寻路算法 · 一键导出 Python / MATLAB', en: '13 Swarm & Pathfinding Families · Python / MATLAB' },
+    summary: {
+      zh: '把枯燥的优化算法做成 60 FPS 仿生 3D 世界：PSO 飞鸟群、ACO 信息素蚁群、GA 染色体交叉变异、SA 退火熔炉、WOA 鲸鱼、GWO 狼群与 LiDAR 自动避障小车，并可一键导出可运行源码。',
+      en: 'Interactive 60 FPS WebGL lab bringing 13 metaheuristic & pathfinding families (PSO, ACO, GA DNA crossover, SA, WOA, GWO, LiDAR rovers) to life with 1-click runnable Python (NumPy) & MATLAB export.',
     },
-    image: './previews/dexterous.png',
-  },
-  {
-    id: 'factory',
-    label: { zh: '工厂分拣', en: 'Factory VLA' },
-    caption: {
-      zh: '产线分拣仿真场景 + WebSocket 实时桥接 MuJoCo / ROS 2',
-      en: 'Industrial pick-and-sort scene + live WebSocket MuJoCo/ROS 2 bridge',
-    },
-    image: './previews/factory.png',
-  },
-  {
-    id: 'piano',
-    label: { zh: '3D 空中钢琴', en: '3D Air-Piano' },
-    caption: {
-      zh: '基于 Web Audio API 的实时 3D 手势空间弹奏互动体验',
-      en: 'Real-time 3D spatial hand-gesture piano synthesis via Web Audio API',
-    },
-    image: './previews/piano.png',
+    image: './previews/optiviz.png',
+    demoUrl: 'https://wu-make.github.io/optiviz-lab/',
+    repoUrl: 'https://github.com/wu-make/optiviz-lab',
+    tags: ['PSO / ACO / GA', 'LiDAR Pathfinding', 'Python / MATLAB'],
   },
 ];
 
 export const PROJECTS: ProjectCard[] = [
   {
+    name: { zh: 'RoboRun Diff · 机器人轨迹与视频对照诊断', en: 'RoboRun Diff · Robot Episode & Video Inspector' },
+    highlight: { zh: '在线工具 · 支持 LeRobot v3 / MIRA', en: 'Live Web App · LeRobot v3 / MIRA' },
+    summary: {
+      zh: '本地浏览器对齐两次机器人操作记录，直观对比末端路径、夹爪开度、关节角与画面 RGB 差异，支持导出 Word / HTML / CSV 诊断报告。',
+      en: 'Client-side comparison of two robot rollouts across end-effector trajectory, gripper aperture, joint angles, and frame RGB diffs with Word/HTML/CSV report export.',
+    },
+    tags: ['LeRobot v3', 'Trajectory Diff', 'Diagnostics'],
+    demoUrl: 'https://wu-make.github.io/episode-diff/',
+    repoUrl: 'https://github.com/wu-make/episode-diff',
+  },
+  {
+    name: { zh: 'FolioCrate 稿件匣 · 科研交稿本地工具箱', en: 'FolioCrate · Local Academic Submission Toolbox' },
+    highlight: { zh: '在线工具 · 16 合 1 纯本地零广告', en: 'Live Web App · 16 Local Tools' },
+    summary: {
+      zh: '专为科研投稿打造的浏览器本地工具套件：批量预检插图有效 PPI、拼 TIFF 图版、合并 PDF 附件、清洗 BibTeX 与数据表转换。',
+      en: '16 zero-upload browser utilities for researchers: figure effective-PPI preflight, TIFF panel builder, PDF merging, BibTeX cleanup, and table conversion.',
+    },
+    tags: ['Academic Tooling', 'BibTeX', 'TIFF / PPI'],
+    demoUrl: 'https://wu-make.github.io/folio-crate/',
+    repoUrl: 'https://github.com/wu-make/folio-crate',
+  },
+  {
     name: { zh: '低空飞行小目标检测与追踪系统', en: 'Low-Altitude Small-Target Detection & Tracking' },
     highlight: { zh: '检测精度 88% · 追踪准确率 90%', en: '88% Detection · 90% Tracking' },
     summary: {
-      zh: '独立设计面向复杂低空背景的微弱小目标检测与跨帧持续追踪系统，兼顾特征增强与实时性。',
-      en: 'Independently engineered small-object detection and multi-frame tracking for cluttered low-altitude scenes.',
+      zh: '独立设计面向复杂低空背景的微弱小目标检测与跨帧持续追踪管线，兼顾小目标特征增强与实时推理性能。',
+      en: 'Independently engineered small-object detection and continuous multi-frame tracking pipeline for cluttered low-altitude scenes.',
     },
-    tags: ['Small-Target Detection', 'Visual Tracking'],
+    tags: ['Small-Target CV', 'Real-Time Tracking'],
   },
   {
-    name: { zh: '七类人脸表情实时识别系统', en: '7-Class Facial Expression Recognition' },
-    highlight: { zh: '识别准确率 ~85%', en: '~85% Accuracy' },
+    name: { zh: '人脸微表情识别 & 实时手部视觉跟随', en: '7-Class Expression Recognition & Hand Following' },
+    highlight: { zh: '表情识别 ~85% · 视觉工程开源', en: '~85% FER Accuracy · Open Source' },
     summary: {
-      zh: '独立完成高兴、悲伤、惊讶、恐惧、愤怒、厌恶、自然 7 类表情的端到端模型训练与实时推理应用。',
-      en: 'End-to-end 7-class affect classifier with real-time webcam inference.',
+      zh: '独立完成 7 类人脸表情实时识别系统（face_recognition）与开源视觉手部追踪控制模块（hand-following）。',
+      en: 'End-to-end 7-class facial expression classifier (face_recognition) and open-source visual hand-following controller (hand-following).',
     },
-    tags: ['Deep Learning', 'Computer Vision'],
-    url: 'https://github.com/wu-make/face_recognition',
-  },
-  {
-    name: { zh: 'surgical-teleop · 手术遥操作工程套件', en: 'surgical-teleop · Surgical Teleop Suite' },
-    highlight: { zh: 'GitHub 开源', en: 'Open Source' },
-    summary: {
-      zh: '面向医疗机械臂遥操作与术中视觉反馈联调的开源工程代码库。',
-      en: 'Open-source surgical manipulator teleoperation and visual feedback toolkit.',
-    },
-    tags: ['Surgical Robotics', 'Teleoperation'],
-    url: 'https://github.com/wu-make/surgical-teleop',
-  },
-  {
-    name: { zh: 'episode-diff & 校园步道路径规划', en: 'episode-diff & Path Planning Systems' },
-    highlight: { zh: '工具开源 + 团队工程', en: 'VLA Tooling + Routing' },
-    summary: {
-      zh: '涵盖具身智能轨迹回放诊断工具 episode-diff 及团队协作开发的校园步道乐跑路径规划系统。',
-      en: 'Includes the open-source VLA trajectory diff tool episode-diff and a collaborative campus route planner.',
-    },
-    tags: ['VLA Tooling', 'Path Planning'],
-    url: 'https://github.com/wu-make/episode-diff',
+    tags: ['Computer Vision', 'Deep Learning'],
+    repoUrl: 'https://github.com/wu-make/face_recognition',
+    extraRepoUrl: 'https://github.com/wu-make/hand-following',
+    extraRepoLabel: 'hand-following ↗',
   },
 ];
 
@@ -512,14 +525,14 @@ export const COPY = {
       zh: '横跨国际顶尖暑校、医疗机器人上市企业、省级基金与跨校联合实验室。',
       en: 'Spanning international summer schools, leading surgical robotics industry R&D, provincial grants, and joint labs.',
     },
-    labTitle: { zh: '开源 3D 交互实验室与工程作品', en: 'Interactive 3D Lab & Engineering Systems' },
+    labTitle: { zh: '开源 3D 交互实验室与科技作品', en: 'Interactive 3D Labs & Open-Source Tech' },
     labSub: {
-      zh: '零安装打开浏览器即可手势隔空操控 3D 机械臂并采集双目 VLA 训练数据。',
-      en: 'Zero-install browser studio for real-time hand-gesture 3D robot teleop and dual-camera VLA capture.',
+      zh: '全部零安装纯前端开源，点击即可在浏览器直接体验手势控机械臂、宇树 G1 手术仿真与 3D 智能优化算法。',
+      en: 'Zero-install browser labs & open-source tools — try hand-gesture robot teleop, Unitree G1 surgical simulation, and 3D optimization live.',
     },
-    labDemoBtn: { zh: '立即在线体验', en: 'Open Live Lab' },
-    labCodeBtn: { zh: '查看 GitHub 源码', en: 'GitHub Repo' },
-    otherProjects: { zh: '其他独立与合作系统', en: 'Selected Engineering Systems' },
+    labDemoBtn: { zh: '在线体验', en: 'Live Demo' },
+    labCodeBtn: { zh: 'GitHub 源码', en: 'GitHub' },
+    otherProjects: { zh: '更多科研效率工具与开源视觉项目', en: 'More Research Tools & Open-Source Projects' },
     awardsTitle: { zh: '代表性荣誉与竞赛奖项', en: 'Selected Honors & Awards' },
     awardsSub: {
       zh: '仅列出最具代表性的国际学术奖项、国家级与省级核心荣誉。',
