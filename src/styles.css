@@ -76,19 +76,39 @@ body {
 }
 
 .nebula-cyan {
-  width: 580px;
-  height: 460px;
+  width: 660px;
+  height: 520px;
   top: -120px;
   right: -120px;
-  background: radial-gradient(circle, rgba(56, 232, 255, 0.16), transparent 72%);
+  background: radial-gradient(circle, rgba(56, 232, 255, 0.22), transparent 72%);
+  animation: nebulaDriftA 14s ease-in-out infinite alternate;
 }
 
 .nebula-violet {
-  width: 560px;
-  height: 500px;
-  bottom: 4%;
+  width: 640px;
+  height: 560px;
+  bottom: 2%;
   left: -160px;
-  background: radial-gradient(circle, rgba(192, 132, 252, 0.15), transparent 72%);
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.21), transparent 72%);
+  animation: nebulaDriftB 18s ease-in-out infinite alternate;
+}
+
+@keyframes nebulaDriftA {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-55px, 40px) scale(1.12);
+  }
+}
+
+@keyframes nebulaDriftB {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(65px, -45px) scale(1.14);
+  }
 }
 
 /* Scroll reading progress bar */

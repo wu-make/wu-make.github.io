@@ -150,7 +150,7 @@ function renderHero(): void {
   byId('hero-name').textContent = lang === 'zh' ? PROFILE.nameZh : PROFILE.nameEn;
   byId('hero-name-alt').textContent = lang === 'zh' ? PROFILE.nameEn : PROFILE.nameZh;
   byId('hero-school').textContent = `${t(PROFILE.school)} · ${t(PROFILE.advisor)}`;
-  byId('hero-submeta').textContent = `${t(PROFILE.undergrad)} · ${PROFILE.email}`;
+  byId('hero-submeta').textContent = `${t(PROFILE.locationMeta)} · ${PROFILE.email}`;
   byId('hero-intro').textContent = t(PROFILE.intro);
 
   byId('btn-explore').textContent = `${t(COPY.hero.ctaExplore)} ↓`;

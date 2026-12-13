@@ -87,9 +87,9 @@ export const PROFILE = {
     zh: '导师：李顺磊 教授',
     en: 'Advisor: Prof. Shunlei Li',
   },
-  undergrad: {
-    zh: '本科：江西理工大学（2021–2025）',
-    en: 'B.Eng.: Jiangxi University of Science & Technology (2021–2025)',
+  locationMeta: {
+    zh: '中国 · 杭州 · 自主手术机器人与具身智能',
+    en: 'Hangzhou, China · Surgical Robotics & Embodied AI',
   },
   roles: {
     zh: [
@@ -494,8 +494,8 @@ export const COPY = {
     awards: { zh: '荣誉奖项', en: 'Awards' },
   },
   fx: {
-    on: { zh: '✦ 星尘特效 开', en: '✦ FX ON' },
-    off: { zh: '✦ 星尘特效 关', en: '✦ FX OFF' },
+    on: { zh: '✦ 动态特效 开', en: '✦ Live FX ON' },
+    off: { zh: '✦ 动态特效 关', en: '✦ Live FX OFF' },
   },
   hero: {
     ctaExplore: { zh: '浏览研究与成果', en: 'Explore Research' },
